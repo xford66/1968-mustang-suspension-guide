@@ -11,6 +11,7 @@ import type { Part, PartStyle } from "../data/parts";
 import type { MustangYear } from "../data/years";
 import type { Category, CategoryId } from "../data/categories";
 import type { ArmStyleId, SuspensionAreaId } from "../data/suspension-areas";
+import type { MenuCategoryRow } from "../data/subcategories";
 
 export type { Kit, Part, Tier, PartStyle, MustangYear, Category, CategoryId };
 export { VENDOR_PAGES, vendorPage } from "../data/vendors";
@@ -49,6 +50,8 @@ export type Catalog = {
   /** Kit + part count per top-level category (nested categories roll up). */
   categoryCounts: Record<CategoryId, number>;
   years: YearInfo[];
+  /** Every row of the Neon categories table (groups and subcategories). */
+  menuCategories: MenuCategoryRow[];
 };
 
 export function findKit(kits: Kit[], slug: string): Kit | undefined {
@@ -173,7 +176,7 @@ export function kitPhoto(kit: Kit): string | undefined {
 /** Split a price range like "$150–$175 each" into the amount and "per each"/"per pair". */
 export function splitPrice(
   priceRange: string,
-  soldAs?: "each" | "pair",
+  soldAs?: string | null,
 ): { amount: string; unit: string | null } {
   const text = priceRange.trim();
   const trailing = text.match(/^(.*?)\s+(each|pair)$/i);
@@ -183,7 +186,8 @@ export function splitPrice(
   }
   // e.g. "About $337 each / $670 pair": the amount already names the units.
   if (/\b(each|pair)\b/i.test(text)) return { amount: text, unit: null };
-  return { amount: text, unit: soldAs ? `per ${soldAs}` : null };
+  const unit = soldAs?.trim();
+  return { amount: text, unit: unit ? `per ${unit}` : null };
 }
 
 /** Break an overview into sentence lines for the RockAuto-style rows. */
@@ -194,4 +198,4 @@ export function overviewLines(text: string): string[] {
     .filter(Boolean);
 }
 
-export { styleLabel } from "../data/parts";
+export { styleLabel, soldAsLabel } from "../data/parts";

@@ -1,17 +1,21 @@
 import type { MustangYear } from "./years";
 import type { ArmStyleId, SuspensionAreaId } from "./suspension-areas";
 
-export type PartStyle = "factory" | "tubular";
+/** Arm style; null when the database leaves it blank. Other values are kept as given. */
+export type PartStyle = "factory" | "tubular" | (string & {});
 
 export type Part = {
   slug: string;
   brand: string;
   name: string;
+  /** Part number; empty string when the database has none. */
   pn: string;
+  /** The part's category_id in Neon (a subcategory such as "upper-control-arms"). */
   area: SuspensionAreaId;
-  style: PartStyle;
+  style: PartStyle | null;
   years: MustangYear[];
-  soldAs: "each" | "pair";
+  /** "each", "pair", "set", "kit", ...; empty string when blank. */
+  soldAs: string;
   overview: string;
   tags: string[];
   install: string;
@@ -511,8 +515,17 @@ export const PARTS: Part[] = [
   },
 ];
 
-export function styleLabel(style: PartStyle) {
-  return style === "factory" ? "Factory" : "Tubular";
+export function styleLabel(style: PartStyle | null | undefined) {
+  if (!style) return "";
+  if (style === "factory") return "Factory";
+  if (style === "tubular") return "Tubular";
+  return style.charAt(0).toUpperCase() + style.slice(1);
+}
+
+/** "Sold as" text for display: "Pair", "Kit", ...; empty when blank. */
+export function soldAsLabel(soldAs: string | null | undefined) {
+  const v = (soldAs ?? "").trim();
+  return v ? v.charAt(0).toUpperCase() + v.slice(1) : "";
 }
 
 export function partsForYear(

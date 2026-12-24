@@ -4,20 +4,20 @@ import { useState } from "react";
 import { useCatalog } from "./CatalogProvider";
 import type { Selection } from "./HomeClient";
 import { CATEGORIES, type CategoryId } from "@/data/categories";
-import { subcategoryById, type SubcategoryId } from "@/data/subcategories";
+import type { SubcategoryId } from "@/data/subcategories";
+import { menuGroups, menuSubById, menuSubItems, menuSubReady } from "@/lib/menu";
 import {
   kitPhoto,
-  kitsForYear,
   overviewLines,
   partPhoto,
-  partsForYear,
   splitPrice,
-  styleLabel,
   TIER_META,
   type Kit,
   type Part,
-  type PartStyle,
+  styleLabel,
+  type Catalog,
 } from "@/lib/catalog";
+import type { MenuSub } from "@/lib/menu";
 import type { MustangYear } from "@/data/years";
 
 type Props = {
@@ -35,23 +35,21 @@ type Group = {
   kits: Kit[];
 };
 
-const STYLE_ORDER: PartStyle[] = ["factory", "tubular"];
-
 export function PartsWorkspace({ year, category, subcategory, selected, onSelect }: Props) {
   const catalog = useCatalog();
-  const meta = subcategoryById(subcategory);
-  const ready = !!meta?.ready;
+  // Groups and sub-items come from the Neon categories table.
+  const fromDb = menuGroups(catalog.menuCategories);
   const categoryLabel =
-    (catalog.categories.length > 0 ? catalog.categories : CATEGORIES).find(
-      (c) => c.id === category,
-    )?.label ?? "Parts";
+    (fromDb.length > 0 ? fromDb : CATEGORIES).find((c) => c.id === category)?.label ?? "Parts";
+  const meta = menuSubById(catalog, subcategory);
+  const ready = meta ? menuSubReady(catalog, meta, year) : false;
 
-  const groups = ready ? groupsFor(catalog.parts, catalog.kits, year, subcategory, meta?.label ?? "") : [];
+  const groups = meta && ready ? groupsFor(catalog, meta, year) : [];
   const total = groups.reduce((n, g) => n + g.parts.length + g.kits.length, 0);
 
   const crumb = ["Mustang", String(year), categoryLabel];
-  if (subcategory === "factory-uca" || subcategory === "tubular-uca") {
-    crumb.push("Upper Control Arms");
+  if (meta?.target.kind === "style") {
+    crumb.push(meta.sourceName);
   }
   if (meta?.label) crumb.push(meta.label);
 
@@ -214,7 +212,7 @@ function KitRow({
             Info
           </button>
         </div>
-        <div className="ra-name">{TIER_META[kit.tier].title} kit</div>
+        <div className="ra-name">{kit.tier ? `${TIER_META[kit.tier].title} kit` : "Kit"}</div>
         {overviewLines(kit.overview).map((line, i) => (
           <div key={i} className="ra-line">
             {line}
@@ -240,31 +238,11 @@ function KitRow({
   );
 }
 
-function groupsFor(
-  parts: Part[],
-  kits: Kit[],
-  year: MustangYear,
-  id: SubcategoryId,
-  label: string,
-): Group[] {
-  if (id === "factory-uca" || id === "tubular-uca") {
-    const style: PartStyle = id === "factory-uca" ? "factory" : "tubular";
-    const list = partsForYear(parts, year, "upper-control-arms", style);
-    return STYLE_ORDER.filter((s) => s === style).map((s) => ({
-      key: s,
-      label: styleLabel(s),
-      parts: list.filter((p) => p.style === s),
-      kits: [],
-    }));
+function groupsFor(catalog: Catalog, sub: MenuSub, year: MustangYear): Group[] {
+  const { parts, kits } = menuSubItems(catalog, sub, year);
+  if (sub.target.kind === "style") {
+    const style = sub.target.style;
+    return [{ key: style, label: styleLabel(style), parts, kits: [] }];
   }
-
-  const yearKits = kitsForYear(kits, year);
-  let list: Kit[] = [];
-  if (id === "kits-bolton") list = yearKits.filter((k) => k.tier === "bolt-on");
-  if (id === "kits-mii") list = yearKits.filter((k) => k.tier === "mustang-ii");
-  if (id === "kits-full") list = yearKits.filter((k) => k.tier === "full-chassis");
-  if (list.length === 0 && id !== "kits-bolton" && id !== "kits-mii" && id !== "kits-full") {
-    return [];
-  }
-  return [{ key: id, label, parts: [], kits: list }];
+  return [{ key: sub.id, label: sub.label, parts, kits }];
 }

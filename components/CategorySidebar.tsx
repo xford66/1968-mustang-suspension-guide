@@ -2,12 +2,11 @@
 
 import { useCatalog } from "./CatalogProvider";
 import { CATEGORIES, type CategoryId } from "@/data/categories";
-import {
-  subsForCategory,
-  type SubcategoryId,
-} from "@/data/subcategories";
+import type { SubcategoryId } from "@/data/subcategories";
+import { menuGroups, menuSubsFor, menuSubReady } from "@/lib/menu";
+import type { MustangYear } from "@/data/years";
 
-const ICONS: Record<CategoryId, string> = {
+const ICONS: Record<string, string> = {
   engine: "EN",
   interior: "IN",
   suspension: "SU",
@@ -20,7 +19,12 @@ const ICONS: Record<CategoryId, string> = {
   electrical: "EL",
 };
 
+function iconFor(id: string, label: string): string {
+  return ICONS[id] ?? label.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase();
+}
+
 type Props = {
+  year: MustangYear;
   category: CategoryId;
   subcategory: SubcategoryId;
   onCategory: (id: CategoryId) => void;
@@ -29,6 +33,7 @@ type Props = {
 };
 
 export function CategorySidebar({
+  year,
   category,
   subcategory,
   onCategory,
@@ -36,9 +41,9 @@ export function CategorySidebar({
   open = false,
 }: Props) {
   const catalog = useCatalog();
-  // Top-level categories come from Neon (display order); the grouped
-  // sub-items under each one come from the menu definition in code.
-  const categories = catalog.categories.length > 0 ? catalog.categories : CATEGORIES;
+  // Groups and sub-items both come from the Neon categories table.
+  const fromDb = menuGroups(catalog.menuCategories);
+  const categories = fromDb.length > 0 ? fromDb : CATEGORIES;
 
   return (
     <aside className={open ? "sidebar open" : "sidebar"}>
@@ -53,7 +58,10 @@ export function CategorySidebar({
       <nav className="sidebar-nav">
         {categories.map((cat) => {
           const isOpen = cat.id === category;
-          const kids = subsForCategory(cat.id);
+          const kids = menuSubsFor(catalog, cat.id).map((sub) => ({
+            ...sub,
+            ready: menuSubReady(catalog, sub, year),
+          }));
           const anyReady = kids.some((s) => s.ready);
           return (
             <div key={cat.id} className="cat-block">
@@ -64,7 +72,7 @@ export function CategorySidebar({
                 title={cat.label}
               >
                 <span className={anyReady ? "cat-icon ready" : "cat-icon"}>
-                  {ICONS[cat.id]}
+                  {iconFor(cat.id, cat.label)}
                 </span>
                 <span className="side-label">{cat.label}</span>
                 <span className="caret">{isOpen ? "\u25be" : "\u25b8"}</span>

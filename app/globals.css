@@ -44,8 +44,9 @@ button, a { font-family: inherit; }
   transition: width 0.18s ease;
 }
 
+/* Widened from 248px so the database's longer subcategory names still leave room for "Soon". */
 .sidebar:hover {
-  width: var(--side-w);
+  width: 292px;
   overflow: auto;
 }
 

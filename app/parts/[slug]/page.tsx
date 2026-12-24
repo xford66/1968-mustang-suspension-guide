@@ -27,7 +27,7 @@ export default async function PartPage({ params }: Props) {
       <p className="eyebrow">{part.brand}</p>
       <h1>{part.name}</h1>
       <p className="lede">
-        {styleLabel(part.style)} · {part.pn}
+        {[styleLabel(part.style), part.pn].filter(Boolean).join(" · ")}
       </p>
       <div className="detail-photo page-photo">
         {photo ? (
@@ -37,8 +37,16 @@ export default async function PartPage({ params }: Props) {
         )}
       </div>
       <ul className="tags">
-        <li>{styleLabel(part.style)}</li>
-        <li>{part.soldAs === "pair" ? "Sold as a pair" : "Sold each"}</li>
+        {part.style ? <li>{styleLabel(part.style)}</li> : null}
+        {part.soldAs ? (
+          <li>
+            {part.soldAs === "each"
+              ? "Sold each"
+              : part.soldAs === "pair"
+                ? "Sold as a pair"
+                : `Sold as a ${part.soldAs}`}
+          </li>
+        ) : null}
         {part.tags.map((tag) => (
           <li key={tag}>{tag}</li>
         ))}

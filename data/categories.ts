@@ -1,4 +1,6 @@
-export type CategoryId =
+export type CategoryId = string;
+
+export type KnownCategoryId =
   | "engine"
   | "interior"
   | "suspension"

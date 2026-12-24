@@ -6,7 +6,10 @@ export type Kit = {
   slug: string;
   brand: string;
   name: string;
-  tier: Tier;
+  /** Kit tier; null when the database leaves it blank. */
+  tier: Tier | null;
+  /** The kit's category_id in Neon. */
+  categoryId?: string;
   years: MustangYear[];
   overview: string;
   tags: string[];

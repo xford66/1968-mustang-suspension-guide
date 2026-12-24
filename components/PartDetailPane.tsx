@@ -2,7 +2,7 @@
 
 import type { Kit } from "@/data/kits";
 import type { Part } from "@/data/parts";
-import { kitPhoto, partPhoto, styleLabel, vendorPage } from "@/lib/catalog";
+import { kitPhoto, partPhoto, soldAsLabel, styleLabel, vendorPage } from "@/lib/catalog";
 
 type Props = {
   part?: Part;
@@ -99,7 +99,7 @@ export function PartDetailPane({ part, kit, onClose }: Props) {
       <p className="kit-brand">{part.brand}</p>
       <h2>{part.name}</h2>
       <p className="lede">
-        {styleLabel(part.style)} · {part.pn}
+        {[styleLabel(part.style), part.pn].filter(Boolean).join(" · ")}
       </p>
       <dl className="detail-dl">
         <div>
@@ -108,7 +108,7 @@ export function PartDetailPane({ part, kit, onClose }: Props) {
         </div>
         <div>
           <dt>Sold</dt>
-          <dd>{part.soldAs === "pair" ? "Pair" : "Each"}</dd>
+          <dd>{soldAsLabel(part.soldAs) || "—"}</dd>
         </div>
         <div>
           <dt>Fits</dt>

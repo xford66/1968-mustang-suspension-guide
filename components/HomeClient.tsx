@@ -8,7 +8,8 @@ import { YearSelector } from "./YearSelector";
 import { useCatalog } from "./CatalogProvider";
 import type { CategoryId } from "@/data/categories";
 import { findKit, findPart } from "@/lib/catalog";
-import { defaultSubFor, type SubcategoryId } from "@/data/subcategories";
+import type { SubcategoryId } from "@/data/subcategories";
+import { defaultMenuSub } from "@/lib/menu";
 import type { MustangYear } from "@/data/years";
 
 export type Selection =
@@ -36,8 +37,8 @@ export function HomeClient() {
 
   function pickCategory(id: CategoryId) {
     setCategory(id);
-    const next = defaultSubFor(id);
-    if (next) setSubcategory(next.id);
+    const next = defaultMenuSub(catalog, id, year);
+    setSubcategory(next ? next.id : "");
     setSelected(null);
   }
 
@@ -77,6 +78,7 @@ export function HomeClient() {
         />
       ) : null}
       <CategorySidebar
+        year={year}
         category={category}
         subcategory={subcategory}
         onCategory={pickCategory}

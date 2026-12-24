@@ -26,7 +26,7 @@ export default async function KitPage({ params }: Props) {
       </Link>
       <p className="eyebrow">{kit.brand}</p>
       <h1>{kit.name}</h1>
-      <p className="lede">{TIER_META[kit.tier].title}</p>
+      <p className="lede">{kit.tier ? TIER_META[kit.tier].title : "Kit"}</p>
       <div className="detail-photo page-photo">
         {photo ? (
           <img src={photo} alt={`${kit.brand} ${kit.name}`} className="kit-photo-img" />
