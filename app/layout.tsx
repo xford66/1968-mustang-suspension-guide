@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { CompareTray } from "@/components/CompareTray";
 import { CatalogProvider } from "@/components/CatalogProvider";
 import { getCatalog } from "@/lib/data";
 import "./globals.css";
@@ -32,12 +30,7 @@ export default async function RootLayout({
         />
       </head>
       <body>
-        <CatalogProvider catalog={catalog}>
-          {children}
-          <Suspense>
-            <CompareTray />
-          </Suspense>
-        </CatalogProvider>
+        <CatalogProvider catalog={catalog}>{children}</CatalogProvider>
       </body>
     </html>
   );
