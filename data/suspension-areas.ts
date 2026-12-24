@@ -1,4 +1,7 @@
-export type SuspensionAreaId =
+/** A part category id from Neon (kept as a string so new categories need no code change). */
+export type SuspensionAreaId = string;
+
+export type KnownSuspensionAreaId =
   | "all"
   | "upper-control-arms"
   | "lower-control-arms"

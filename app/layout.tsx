@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { CompareTray } from "@/components/CompareTray";
 import { CatalogProvider } from "@/components/CatalogProvider";
 import { getCatalog } from "@/lib/data";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "1965–1970 Mustang Parts Guide",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
+  openGraph: { siteName: SITE_NAME, type: "website" },
   description:
     "Compare first-gen Mustang suspension kits by year, install type, and budget.",
 };
@@ -32,12 +33,7 @@ export default async function RootLayout({
         />
       </head>
       <body>
-        <CatalogProvider catalog={catalog}>
-          {children}
-          <Suspense>
-            <CompareTray />
-          </Suspense>
-        </CatalogProvider>
+        <CatalogProvider catalog={catalog}>{children}</CatalogProvider>
       </body>
     </html>
   );

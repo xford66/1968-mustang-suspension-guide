@@ -9,16 +9,18 @@ import "server-only";
  * pure helpers in lib/catalog.ts, so the database driver and connection
  * string never reach the browser.
  *
- * Connection string: DATABASE_URL_DATABASE_URL (the name the Vercel + Neon
- * integration created), falling back to DATABASE_URL. See .env.example.
+ * Connection string, first one set wins:
+ *   DATABASE_URL_READONLY      read-only role (preferred; the site only reads)
+ *   DATABASE_URL_DATABASE_URL  set by the Vercel + Neon integration
+ *   DATABASE_URL               generic fallback (used by CI)
+ * See .env.example.
  */
 
 import { cache } from "react";
 import { neon } from "@neondatabase/serverless";
-import { CATEGORIES } from "../data/categories";
-import { SUSPENSION_AREAS } from "../data/suspension-areas";
-import type { SuspensionAreaId } from "../data/suspension-areas";
 import { YEARS, yearPhoto } from "../data/years";
+import type { MenuCategoryRow } from "../data/subcategories";
+import { menuGroups } from "./menu";
 import type {
   Catalog,
   Category,
@@ -26,7 +28,6 @@ import type {
   Kit,
   MustangYear,
   Part,
-  PartStyle,
   Tier,
   YearInfo,
 } from "./catalog";
@@ -38,10 +39,13 @@ export * from "./catalog";
 // ---------------------------------------------------------------------------
 
 function databaseUrl(): string {
-  const url = process.env.DATABASE_URL_DATABASE_URL ?? process.env.DATABASE_URL;
+  const url =
+    process.env.DATABASE_URL_READONLY ??
+    process.env.DATABASE_URL_DATABASE_URL ??
+    process.env.DATABASE_URL;
   if (!url) {
     throw new Error(
-      "No database connection string. Set DATABASE_URL_DATABASE_URL (or DATABASE_URL) " +
+      "No database connection string. Set DATABASE_URL_READONLY, DATABASE_URL_DATABASE_URL or DATABASE_URL " +
         "to the Neon Postgres URL. On Vercel it comes from the Neon integration; " +
         "locally, copy .env.example to .env.local and fill it in.",
     );
@@ -81,9 +85,9 @@ type PartRow = {
   category_id: string;
   brand: string;
   name: string;
-  pn: string;
+  pn: string | null;
   style: string | null;
-  sold_as: string;
+  sold_as: string | null;
   overview: string;
   install: string;
   details: string;
@@ -99,6 +103,7 @@ type CategoryRow = {
   name: string;
   parent_id: string | null;
   display_order: number;
+  ready: boolean;
 };
 
 type YearRow = {
@@ -111,21 +116,7 @@ type YearRow = {
 // Validation: fail loudly on values the UI types can't represent.
 // ---------------------------------------------------------------------------
 
-const TIERS: readonly Tier[] = ["bolt-on", "mustang-ii", "full-chassis"];
-const PART_STYLES: readonly PartStyle[] = ["factory", "tubular"];
-const SOLD_AS: readonly Part["soldAs"][] = ["each", "pair"];
-const AREA_IDS = new Set<string>(SUSPENSION_AREAS.map((a) => a.id));
-const CATEGORY_IDS = new Set<string>(CATEGORIES.map((c) => c.id));
 const YEAR_SET = new Set<number>(YEARS);
-
-function oneOf<T extends string>(
-  allowed: readonly T[],
-  value: string | null,
-  where: string,
-): T {
-  if (value !== null && (allowed as readonly string[]).includes(value)) return value as T;
-  throw new Error(`Unexpected value ${JSON.stringify(value)} for ${where} in Neon data`);
-}
 
 function toYears(values: number[] | null, where: string): MustangYear[] {
   return (values ?? []).map((y) => {
@@ -141,7 +132,9 @@ function toKit(row: KitRow): Kit {
     slug: row.slug,
     brand: row.brand,
     name: row.name,
-    tier: oneOf(TIERS, row.tier, `${where}.tier`),
+    // Unknown or blank tiers are kept as given (null when blank) instead of failing.
+    tier: row.tier ? (row.tier as Tier) : null,
+    categoryId: row.category_id,
     years: toYears(row.years, `${where} (kit_years)`),
     overview: row.overview,
     tags: row.tags ?? [],
@@ -152,20 +145,24 @@ function toKit(row: KitRow): Kit {
   };
 }
 
-function toPart(row: PartRow): Part {
+function toPart(row: PartRow, categoryIds: Set<string>): Part {
   const where = `parts.${row.slug}`;
-  if (!AREA_IDS.has(row.category_id)) {
-    throw new Error(`Unexpected category_id ${JSON.stringify(row.category_id)} for ${where}`);
+  if (!categoryIds.has(row.category_id)) {
+    throw new Error(
+      `Unknown category_id ${JSON.stringify(row.category_id)} for ${where}: not in the categories table`,
+    );
   }
+  // Blank style, blank / "set" / "kit" sold_as and a missing part number are
+  // all valid; the UI leaves the matching label out.
   return {
     slug: row.slug,
     brand: row.brand,
     name: row.name,
-    pn: row.pn,
-    area: row.category_id as SuspensionAreaId,
-    style: oneOf(PART_STYLES, row.style, `${where}.style`),
+    pn: row.pn ?? "",
+    area: row.category_id,
+    style: row.style?.trim() ? row.style.trim() : null,
     years: toYears(row.years, `${where} (part_years)`),
-    soldAs: oneOf(SOLD_AS, row.sold_as, `${where}.sold_as`),
+    soldAs: row.sold_as?.trim() ?? "",
     overview: row.overview,
     tags: row.tags ?? [],
     install: row.install,
@@ -209,7 +206,7 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
           FROM parts p
          ORDER BY p.sort NULLS LAST, p.brand, p.name, p.slug`,
       sql`
-        SELECT id, name, parent_id, display_order
+        SELECT id, name, parent_id, display_order, ready
           FROM categories
          ORDER BY display_order, id`,
       sql`
@@ -222,7 +219,16 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
 
   // Display order comes from the `sort` column (curated card order).
   const kits = kitRows.map(toKit);
-  const parts = partRows.map(toPart);
+  const categoryIds = new Set(categoryRows.map((row) => row.id));
+  const parts = partRows.map((row) => toPart(row, categoryIds));
+
+  const menuCategories: MenuCategoryRow[] = categoryRows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    parentId: row.parent_id,
+    displayOrder: Number(row.display_order),
+    ready: Boolean(row.ready),
+  }));
 
   if (kits.length === 0 && parts.length === 0) {
     throw new Error(
@@ -230,10 +236,8 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
     );
   }
 
-  // Top-level categories the UI knows about, in display order.
-  const categories: Category[] = categoryRows
-    .filter((row) => row.parent_id === null && CATEGORY_IDS.has(row.id))
-    .map((row) => ({ id: row.id as CategoryId, label: row.name }));
+  // Top-level categories, in display order.
+  const categories: Category[] = menuGroups(menuCategories);
 
   // Roll nested categories (e.g. upper-control-arms -> suspension) up to their root.
   const parentOf = new Map(categoryRows.map((row) => [row.id, row.parent_id]));
@@ -246,11 +250,11 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
     }
     return current;
   };
-  const categoryCounts = {} as Record<CategoryId, number>;
-  for (const c of CATEGORIES) categoryCounts[c.id] = 0;
+  const categoryCounts: Record<CategoryId, number> = {};
+  for (const c of categories) categoryCounts[c.id] = 0;
   for (const row of [...kitRows, ...partRows]) {
     const root = rootOf(row.category_id);
-    if (CATEGORY_IDS.has(root)) categoryCounts[root as CategoryId] += 1;
+    if (root in categoryCounts) categoryCounts[root] += 1;
   }
 
   const years: YearInfo[] = yearRows
@@ -260,7 +264,7 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
       return { year, note: row.note ?? "", photo: row.photo_url ?? yearPhoto(year) };
     });
 
-  return { kits, parts, categories, categoryCounts, years };
+  return { kits, parts, categories, menuCategories, categoryCounts, years };
 });
 
 export async function getAllKits(): Promise<Kit[]> {

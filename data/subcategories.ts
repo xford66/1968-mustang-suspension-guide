@@ -1,6 +1,9 @@
 import type { CategoryId } from "./categories";
+import type { Tier } from "./kits";
 
-export type SubcategoryId =
+export type SubcategoryId = string;
+
+export type KnownSubcategoryId =
   | "engine-long-block"
   | "engine-intake"
   | "engine-headers"
@@ -154,3 +157,32 @@ export function defaultSubFor(category: CategoryId) {
   const list = subsForCategory(category);
   return list.find((s) => s.ready) ?? list[0];
 }
+
+// ---------------------------------------------------------------------------
+// Menu built from the Neon `categories` table
+// ---------------------------------------------------------------------------
+
+/** One row of the Neon `categories` table (top-level when parentId is null). */
+export type MenuCategoryRow = {
+  id: string;
+  name: string;
+  parentId: string | null;
+  displayOrder: number;
+  ready: boolean;
+};
+
+/** What a menu sub-item lists. */
+export type MenuTarget =
+  | { kind: "style"; area: string; style: "factory" | "tubular" }
+  | { kind: "kit-tier"; tier: Tier }
+  | { kind: "category"; area: string };
+
+export type MenuSub = {
+  id: SubcategoryId;
+  category: CategoryId;
+  label: string;
+  /** Name of the category row this item came from (for breadcrumbs). */
+  sourceName: string;
+  target: MenuTarget;
+};
+

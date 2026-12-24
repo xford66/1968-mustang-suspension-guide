@@ -1,0 +1,104 @@
+status,manufacturer,part_number,part_name,years,part_id,file_name,photo_url,notes
+needed,ACP,FM-ES005,OE-spec stamped upper arm,1964½–66,acp-fm-es005,acp-fm-es005,,In database; current photo: none
+needed,ACP,FM-ES007,OE-spec stamped upper arm,1967–70,acp-fm-es007,acp-fm-es007,,In database; current photo: none
+needed,CJ Classics,UCA1,Stamped upper control arm,1964½–66,cj-classics-uca1,cj-classics-uca1,,In database; current photo: none
+needed,Classic Performance Products,6466TCA-UK,Tubular upper control arms,1964½–66,cpp-6466tca-uk,cpp-6466tca-uk,,In database; current photo: wrong (coilover kit photo)
+needed,Classic Performance Products,6770TCA-UKB,Tubular upper control arms,1967–70,cpp-6770tca-ukb,cpp-6770tca-ukb,,In database; current photo: wrong (coilover kit photo)
+needed,Dynacorn,3631H,Stamped upper control arm,1964½–66,dynacorn-3631h,dynacorn-3631h,,In database; current photo: none
+needed,Dynacorn,3631JL,Stamped upper control arm,1967–70,dynacorn-3631jl,dynacorn-3631jl,,In database; current photo: none
+needed,Global West,MNR-46,Negative Roll tubular upper arms,1964½–66,global-west-mnr-46,global-west-mnr-46,,In database; current photo: wrong (coilover kit photo)
+needed,Global West,MNR-733,Negative Roll tubular upper arms,1967–70,global-west-mnr-733,global-west-mnr-733,,In database; current photo: wrong (coilover kit photo)
+needed,Global West,MST-463,Street / drag tubular upper arms,1964½–66,global-west-mst-463,global-west-mst-463,,In database; current photo: wrong (coilover kit photo)
+needed,Global West,MST-733,Street / drag tubular upper arms,1967–70,global-west-mst-733,global-west-mst-733,,In database; current photo: wrong (coilover kit photo)
+needed,Hotchkis,1117U,Geometry-corrected tubular uppers,1964½–66,hotchkis-1117u,hotchkis-1117u,,In database; current photo: none
+needed,Hotchkis,1118U,Geometry-corrected tubular uppers,1967–70,hotchkis-1118u,hotchkis-1118u,,In database; current photo: none
+needed,Mike Maier Inc.,MOD UCA pair,MOD tubular upper arms,1964½–70,mmi-mod-uca,mmi-mod-uca,,In database; current photo: wrong (suspension kit photo)
+needed,OER,3082AR,Authorized stamped upper arm,1964½–66,oer-3082ar,oer-3082ar,,In database; current photo: none
+needed,Opentracker,ORP-1003,Blueprinted street-performance upper arm,1964½–66,opentracker-orp-1003,opentracker-orp-1003,,In database; current photo: none
+needed,Opentracker,ORP-1004,Blueprinted street-performance upper arm,1967–70,opentracker-orp-1004,opentracker-orp-1004,,In database; current photo: none
+needed,QA1,52703,Tubular upper arms for Pro Coil,1964½–66,qa1-52703,qa1-52703,,In database; current photo: wrong (coilover system photo)
+needed,QA1,52705,Tubular upper arms for Pro Coil,1967–70,qa1-52705,qa1-52705,,In database; current photo: wrong (coilover system photo)
+needed,Rare Parts,3082-2A / RP17590,Heavy OE-style boxed upper arm,1967–69,rare-parts-3082-2a,rare-parts-3082-2a,,In database; current photo: none
+needed,Ridetech,12103699,StrongArms upper control arms,1967–70,ridetech-12103699,ridetech-12103699,,In database; current photo: wrong (suspension package photo)
+needed,Scott Drake,C4DZ-3082-RI,Boxed upper control arm,1964½–66,drake-c4dz-3082-ri,drake-c4dz-3082-ri,,In database; current photo: wrong (shock kit photo)
+needed,Scott Drake,C7DZ-3082-RI,Boxed upper control arm,1967–70,drake-c7dz-3082-ri,drake-c7dz-3082-ri,,In database; current photo: wrong (shock kit photo)
+needed,SPC,94218,Adjustable upper arms + strut rods,1964½–66,spc-94218,spc-94218,,In database; current photo: none
+needed,SPC,94210,Adjustable tubular upper arms,1967–70,spc-94210,spc-94210,,In database; current photo: none
+needed,Street or Track,SOT-UCA65-66,Heim tubular upper arms,1964½–66,sot-uca65-66,sot-uca65-66,,In database; current photo: wrong (front end system photo)
+needed,Street or Track,SOT-UCA67-73,Heim tubular upper arms,1967–70,sot-uca67-73,sot-uca67-73,,In database; current photo: wrong (coilover system photo)
+needed,Total Control Products,UCA-01-SVH,"Double-adjust tubular uppers, straight shaft",1964½–66,tcp-uca-01-svh,tcp-uca-01-svh,,In database; current photo: wrong (coilover conversion photo)
+needed,Total Control Products,UCA-06-SVH,"Double-adjust tubular uppers, dropped shaft",1964½–66,tcp-uca-06-svh,tcp-uca-06-svh,,In database; current photo: wrong (coilover conversion photo)
+needed,Total Control Products,UCA-02-SVH,"Double-adjust tubular uppers, straight shaft",1967–70,tcp-uca-02-svh,tcp-uca-02-svh,,In database; current photo: wrong (coilover conversion photo)
+needed,Total Control Products,UCA-07-SVH,"Double-adjust tubular uppers, dropped shaft",1967–70,tcp-uca-07-svh,tcp-uca-07-svh,,In database; current photo: wrong (coilover conversion photo)
+needed (not loaded yet),Global West,TBF-5,Tubular lower control arms,1964/1965/1966,global-tbf-5,global-tbf-5,,"Researched, not loaded into database yet"
+needed (not loaded yet),Global West,TBF-6,Tubular lower control arms (1967),1967,global-tbf-6,global-tbf-6,,"Researched, not loaded into database yet"
+needed (not loaded yet),Global West,TBF-7,Tubular lower control arms (68–73),1968/1969/1970,global-tbf-7,global-tbf-7,,"Researched, not loaded into database yet"
+needed (not loaded yet),Global West,SPF-1,OEM-style lower control arms with spherical bearing,1964/1965/1966,global-spf-1,global-spf-1,,"Researched, not loaded into database yet"
+needed (not loaded yet),Global West,SPF-3,Boxed lower control arms with spherical bearing pivot (68–73),1968/1969/1970,global-spf-3,global-spf-3,,"Researched, not loaded into database yet"
+needed (not loaded yet),Ridetech,12102899,Front Lower StrongArms,1967/1968/1969/1970,ridetech-12102899,ridetech-12102899,,"Researched, not loaded into database yet"
+needed (not loaded yet),Street or Track,LCA6566,Street or Track Tubular Lower Roller Control Arms - 65-66 Mustang,1964/1965/1966,street-lca6566,street-lca6566,,"Researched, not loaded into database yet"
+needed (not loaded yet),Street or Track,LCA67-73,Street or Track Tubular Lower Roller Control Arms - 67-73 Mustang,1967/1968/1969/1970,street-lca67-73,street-lca67-73,,"Researched, not loaded into database yet"
+needed (not loaded yet),Street or Track,LCACK65-66,Lower Control Arm Camber Kit for 65-66 Mustangs,1964/1965/1966,street-lcack65-66,street-lcack65-66,,"Researched, not loaded into database yet"
+needed (not loaded yet),Street or Track,LCACK67-73,Lower Control Arm Camber Kit for 67-73 Mustangs,1967/1968/1969/1970,street-lcack67-73,street-lcack67-73,,"Researched, not loaded into database yet"
+needed (not loaded yet),Global West,S-23,"Front coil springs, small block, 1"" drop, 540 lb/in",1964/1965/1966,global-s-23,global-s-23,,"Researched, not loaded into database yet"
+needed (not loaded yet),Global West,S-24,Front lowering springs (handling/racing),1964/1965/1966,global-s-24,global-s-24,,"Researched, not loaded into database yet"
+needed (not loaded yet),Global West,S-26,"Front coil springs, small block",1967/1968/1969/1970,global-s-26,global-s-26,,"Researched, not loaded into database yet"
+needed (not loaded yet),Global West,S-27,"Front coil springs, big block",1967/1968/1969/1970,global-s-27,global-s-27,,"Researched, not loaded into database yet"
+needed (not loaded yet),Ridetech,12092350,"Front Dual-Rate Coil Springs, 2"" drop (StreetGRIP)",1964/1965/1966,ridetech-12092350,ridetech-12092350,,"Researched, not loaded into database yet"
+hold: needs unique ID,Ridetech,,"Front Dual-Rate Coil Springs, 2"" drop (StreetGRIP)",1967/1968/1969/1970,,,,"Researched, not loaded into database yet; No part number; shares slug ""ridetech"" with other rows"
+needed (not loaded yet),Scott Drake,C5ZZ-5310-E,1964–66 GT front coil springs,1964/1965/1966,scott-c5zz-5310-e,scott-c5zz-5310-e,,"Researched, not loaded into database yet"
+needed (not loaded yet),Scott Drake,C5ZZ-5310-A,1964–66 stock front coil springs (6-cyl),1964/1965/1966,scott-c5zz-5310-a,scott-c5zz-5310-a,,"Researched, not loaded into database yet"
+needed (not loaded yet),Scott Drake,C5ZZ-5560,4-leaf standard-eye rear leaf spring,1964/1965/1966/1967/1968/1969/1970,scott-c5zz-5560,scott-c5zz-5560,,"Researched, not loaded into database yet"
+needed (not loaded yet),Scott Drake,C5ZZ-5560-4ME,4.5-leaf mid-eye rear leaf spring,1964/1965/1966/1967/1968/1969/1970,scott-c5zz-5560-4me,scott-c5zz-5560-4me,,"Researched, not loaded into database yet"
+needed (not loaded yet),Scott Drake,C5ZZ-5560-RE,5-leaf reverse-eye rear leaf spring,1964/1965/1966/1967/1968/1969/1970,scott-c5zz-5560-re,scott-c5zz-5560-re,,"Researched, not loaded into database yet"
+needed (not loaded yet),Street or Track,LEAFPACKAGE3,"Rear leaf spring package (3"" tube rear ends)",1965/1966/1967/1968/1969/1970,street-leafpackage3,street-leafpackage3,,"Researched, not loaded into database yet"
+needed (not loaded yet),Ridetech,12094810,"Composite leaf spring and HQ shock kit, 2"" drop",1964/1965/1966,ridetech-12094810,ridetech-12094810,,"Researched, not loaded into database yet"
+needed (not loaded yet),Ridetech,12104810,"Composite leaf spring and HQ shock kit, 2"" drop",1967/1968/1969/1970,ridetech-12104810,ridetech-12104810,,"Researched, not loaded into database yet"
+needed (not loaded yet),Bilstein,55-R054,"Bilstein front shock, street valving",1964/1965/1966,bilstein-55-r054,bilstein-55-r054,,"Researched, not loaded into database yet"
+needed (not loaded yet),Bilstein,55-R083,"Bilstein front shock, sport valving",1964/1965/1966,bilstein-55-r083,bilstein-55-r083,,"Researched, not loaded into database yet"
+needed (not loaded yet),Bilstein,55-R085,"Bilstein front shock, race valving",1964/1965/1966,bilstein-55-r085,bilstein-55-r085,,"Researched, not loaded into database yet"
+needed (not loaded yet),Bilstein,55-R057,"Bilstein front shock, street valving",1967/1968/1969/1970,bilstein-55-r057,bilstein-55-r057,,"Researched, not loaded into database yet"
+needed (not loaded yet),Bilstein,55-R183,"Bilstein front shock, sport valving",1967/1968/1969/1970,bilstein-55-r183,bilstein-55-r183,,"Researched, not loaded into database yet"
+needed (not loaded yet),Bilstein,55-R185,"Bilstein front shock, race valving",1967/1968/1969/1970,bilstein-55-r185,bilstein-55-r185,,"Researched, not loaded into database yet"
+needed (not loaded yet),Bilstein,55-R056,Bilstein rear shock,1965/1966/1967/1968/1969/1970,bilstein-55-r056,bilstein-55-r056,,"Researched, not loaded into database yet"
+needed (not loaded yet),Ridetech,12099515,Front HQ shock kit (adjustable monotube),1964/1965/1966,ridetech-12099515,ridetech-12099515,,"Researched, not loaded into database yet"
+needed (not loaded yet),Ridetech,12109515,Front HQ shock kit (adjustable monotube),1967/1968/1969/1970,ridetech-12109515,ridetech-12109515,,"Researched, not loaded into database yet"
+needed (not loaded yet),Koni,82-1388-SP3,Front shocks,1964/1965/1966/1967/1968/1969/1970,koni-82-1388-sp3,koni-82-1388-sp3,,"Researched, not loaded into database yet"
+needed (not loaded yet),QA1,QTS-401,Front single-adjustable shocks,1964/1965/1966/1967/1968/1969/1970,qa1-qts-401,qa1-qts-401,,"Researched, not loaded into database yet"
+needed (not loaded yet),Ridetech,12093110,Front HQ coil-overs (stock arms),1964/1965/1966,ridetech-12093110,ridetech-12093110,,"Researched, not loaded into database yet"
+needed (not loaded yet),Ridetech,12103110,Front HQ coil-overs (stock arms),1967/1968/1969/1970,ridetech-12103110,ridetech-12103110,,"Researched, not loaded into database yet"
+needed (not loaded yet),Ridetech,12093510,Front HQ coil-overs (for StrongArms),1964/1965/1966,ridetech-12093510,ridetech-12093510,,"Researched, not loaded into database yet"
+needed (not loaded yet),Ridetech,12103510,Front HQ coil-overs (for StrongArms),1967/1968/1969/1970,ridetech-12103510,ridetech-12103510,,"Researched, not loaded into database yet"
+needed (not loaded yet),Ridetech,12093511,Front TQ coil-overs (for StrongArms),1964/1965/1966,ridetech-12093511,ridetech-12093511,,"Researched, not loaded into database yet"
+needed (not loaded yet),Chris Alston's Chassisworks,86M11F0,"Front bolt-on SS coil-over, factory valved",1964/1965/1966,chris-86m11f0,chris-86m11f0,,"Researched, not loaded into database yet"
+needed (not loaded yet),Chris Alston's Chassisworks,86M11F1,"Front bolt-on QS1 coil-over, single adjustable",1964/1965/1966,chris-86m11f1,chris-86m11f1,,"Researched, not loaded into database yet"
+needed (not loaded yet),Chris Alston's Chassisworks,86M11F2,"Front bolt-on QS2 coil-over, double adjustable",1964/1965/1966,chris-86m11f2,chris-86m11f2,,"Researched, not loaded into database yet"
+needed (not loaded yet),Chris Alston's Chassisworks,86M21F0,"Front bolt-on SS coil-over, factory valved",1967/1968/1969/1970,chris-86m21f0,chris-86m21f0,,"Researched, not loaded into database yet"
+needed (not loaded yet),Chris Alston's Chassisworks,86M21F1,"Front bolt-on QS1 coil-over, single adjustable",1967/1968/1969/1970,chris-86m21f1,chris-86m21f1,,"Researched, not loaded into database yet"
+needed (not loaded yet),Chris Alston's Chassisworks,86M21F2,"Front bolt-on QS2 coil-over, double adjustable",1967/1968/1969/1970,chris-86m21f2,chris-86m21f2,,"Researched, not loaded into database yet"
+needed (not loaded yet),Global West,COMST-6770TS,"QA1 single-adjustable front coilover kit, small block",1967/1968/1969/1970,global-comst-6770ts,global-comst-6770ts,,"Researched, not loaded into database yet"
+needed (not loaded yet),Global West,COMST-6770TD,"QA1 double-adjustable front coilover kit, small block",1967/1968/1969/1970,global-comst-6770td,global-comst-6770td,,"Researched, not loaded into database yet"
+needed (not loaded yet),Global West,COMST-6466S,"QA1 single-adjustable front coilover kit, small block",1964/1965/1966,global-comst-6466s,global-comst-6466s,,"Researched, not loaded into database yet"
+needed (not loaded yet),Global West,COMST-6466D,"QA1 double-adjustable front coilover kit, small block",1964/1965/1966,global-comst-6466d,global-comst-6466d,,"Researched, not loaded into database yet"
+needed (not loaded yet),Street or Track,COILOVER,Front Bilstein coilover system,1964/1965/1966/1967/1968/1969/1970,street-coilover,street-coilover,,"Researched, not loaded into database yet"
+needed (not loaded yet),Opentracker Racing,RSP64-73,Roller spring perches,1964/1965/1966/1967/1968/1969/1970,opentracker-rsp64-73,opentracker-rsp64-73,,"Researched, not loaded into database yet"
+needed (not loaded yet),Global West,ASR-4,Adjustable strut rods,1964/1965/1966,global-asr-4,global-asr-4,,"Researched, not loaded into database yet"
+needed (not loaded yet),Global West,ASR-10,Adjustable strut rods (Dynacorn body),1964/1965/1966,global-asr-10,global-asr-10,,"Researched, not loaded into database yet"
+needed (not loaded yet),Global West,ASR-5,Adjustable strut rods (1967),1967,global-asr-5,global-asr-5,,"Researched, not loaded into database yet"
+needed (not loaded yet),Global West,ASR-6,Adjustable strut rods,1968/1969/1970,global-asr-6,global-asr-6,,"Researched, not loaded into database yet"
+needed (not loaded yet),Street or Track,STSR,Adjustable strut rods,1964/1965/1966/1967/1968/1969/1970,street-stsr,street-stsr,,"Researched, not loaded into database yet"
+needed (not loaded yet),Ridetech,12099120,Front sway bar (stock arms),1964/1965/1966,ridetech-12099120,ridetech-12099120,,"Researched, not loaded into database yet"
+needed (not loaded yet),Ridetech,12099100,Front sway bar (TruTurn system),1964/1965/1966,ridetech-12099100,ridetech-12099100,,"Researched, not loaded into database yet"
+needed (not loaded yet),Ridetech,12109120,"Front sway bar, small block",1967/1968/1969/1970,ridetech-12109120,ridetech-12109120,,"Researched, not loaded into database yet"
+needed (not loaded yet),Ridetech,12109121,"Front sway bar, big block",1967/1968/1969/1970,ridetech-12109121,ridetech-12109121,,"Researched, not loaded into database yet"
+needed (not loaded yet),Scott Drake,S1MS-5482-A,"Front 1"" sway bar",1964/1965/1966,scott-s1ms-5482-a,scott-s1ms-5482-a,,"Researched, not loaded into database yet"
+needed (not loaded yet),Scott Drake,S1MS-5482-B,"Front 1-1/8"" sway bar",1964/1965/1966,scott-s1ms-5482-b,scott-s1ms-5482-b,,"Researched, not loaded into database yet"
+needed (not loaded yet),Scott Drake,C7ZZ-5482-A,"Front 1"" sway bar (SB & BB)",1967/1968/1969/1970,scott-c7zz-5482-a,scott-c7zz-5482-a,,"Researched, not loaded into database yet"
+needed (not loaded yet),Scott Drake,C7ZZ-5482-B,"Front 1-1/8"" sway bar (SB & BB)",1967/1968/1969/1970,scott-c7zz-5482-b,scott-c7zz-5482-b,,"Researched, not loaded into database yet"
+hold: needs unique ID,Ridetech,,Front TruTurn System (coil-over/ShockWave),1964/1965/1966,,,,"Researched, not loaded into database yet; No part number; shares slug ""ridetech"" with other rows"
+needed (not loaded yet),Street or Track,TFEKIT,Tubular front end system,1964/1965/1966/1967/1968/1969/1970,street-tfekit,street-tfekit,,"Researched, not loaded into database yet"
+hold: needs unique ID,Ridetech,,StreetGRIP suspension system,1964/1965/1966,,,,"Researched, not loaded into database yet; No part number; shares slug ""ridetech"" with other rows"
+hold: needs unique ID,Ridetech,,StreetGRIP suspension system,1967/1968/1969/1970,,,,"Researched, not loaded into database yet; No part number; shares slug ""ridetech"" with other rows"
+hold: needs unique ID,Ridetech,,Complete coil-over suspension system,1964/1965/1966,,,,"Researched, not loaded into database yet; No part number; shares slug ""ridetech"" with other rows"
+hold: needs unique ID,Ridetech,,Complete coil-over suspension system,1967/1968/1969/1970,,,,"Researched, not loaded into database yet; No part number; shares slug ""ridetech"" with other rows"
+needed (not loaded yet),Street or Track,PACKAGE1,Front & rear coilover system package,1965/1966/1967/1968/1969/1970,street-package1,street-package1,,"Researched, not loaded into database yet"
