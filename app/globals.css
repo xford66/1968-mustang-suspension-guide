@@ -660,3 +660,19 @@ button, a { font-family: inherit; }
   }
   .year-row { max-width: 100%; overflow-x: auto; }
 }
+
+/* 404 and error pages */
+.status-panel h1 { margin: 6px 0 10px; font-size: 24px; }
+.status-panel p { line-height: 1.55; }
+.status-actions { display: flex; align-items: center; gap: 16px; }
+.status-actions .back { margin-bottom: 0; }
+.status-btn {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.status-note { color: var(--muted); font-size: 12px; }

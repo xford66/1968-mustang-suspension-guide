@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { CatalogProvider } from "@/components/CatalogProvider";
 import { getCatalog } from "@/lib/data";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "1965–1970 Mustang Parts Guide",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
+  openGraph: { siteName: SITE_NAME, type: "website" },
   description:
     "Compare first-gen Mustang suspension kits by year, install type, and budget.",
 };

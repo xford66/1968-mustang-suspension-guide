@@ -9,8 +9,11 @@ import "server-only";
  * pure helpers in lib/catalog.ts, so the database driver and connection
  * string never reach the browser.
  *
- * Connection string: DATABASE_URL_DATABASE_URL (the name the Vercel + Neon
- * integration created), falling back to DATABASE_URL. See .env.example.
+ * Connection string, first one set wins:
+ *   DATABASE_URL_READONLY      read-only role (preferred; the site only reads)
+ *   DATABASE_URL_DATABASE_URL  set by the Vercel + Neon integration
+ *   DATABASE_URL               generic fallback (used by CI)
+ * See .env.example.
  */
 
 import { cache } from "react";
@@ -36,10 +39,13 @@ export * from "./catalog";
 // ---------------------------------------------------------------------------
 
 function databaseUrl(): string {
-  const url = process.env.DATABASE_URL_DATABASE_URL ?? process.env.DATABASE_URL;
+  const url =
+    process.env.DATABASE_URL_READONLY ??
+    process.env.DATABASE_URL_DATABASE_URL ??
+    process.env.DATABASE_URL;
   if (!url) {
     throw new Error(
-      "No database connection string. Set DATABASE_URL_DATABASE_URL (or DATABASE_URL) " +
+      "No database connection string. Set DATABASE_URL_READONLY, DATABASE_URL_DATABASE_URL or DATABASE_URL " +
         "to the Neon Postgres URL. On Vercel it comes from the Neon integration; " +
         "locally, copy .env.example to .env.local and fill it in.",
     );
