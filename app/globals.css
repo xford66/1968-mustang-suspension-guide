@@ -148,6 +148,13 @@ button, a { font-family: inherit; }
   color: #fff;
   background: var(--accent-soft);
 }
+/* Third menu level: section headers and their indented leaves. */
+.tree-section {
+  color: var(--side-text);
+  font-weight: 500;
+}
+.tree-leaves { padding-left: 12px; }
+.tree-kid.tree-leaf { padding-left: 16px; }
 
 .cat-icon {
   width: 40px;

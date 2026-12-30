@@ -46,7 +46,10 @@ export function PartsWorkspace({ year, category, subcategory, selected, onSelect
   const total = groups.reduce((n, g) => n + g.parts.length + g.kits.length, 0);
 
   const crumb = ["Mustang", String(year), categoryLabel];
-  if (meta?.target.kind === "style") {
+  if (meta?.section) {
+    crumb.push(meta.section.label);
+  }
+  if (meta?.target.kind === "style" && meta.sourceName !== meta.section?.label) {
     crumb.push(meta.sourceName);
   }
   if (meta?.label) crumb.push(meta.label);

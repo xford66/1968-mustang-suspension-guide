@@ -70,7 +70,7 @@ export type MenuCategoryRow = {
   ready: boolean;
   icon: string | null;
   blurb: string | null;
-  /** group | category | source | style | kit-tier (free-form from the table). */
+  /** group | section | category | source | style | kit-tier (free-form). */
   kind: string | null;
   filterField: string | null;
   filterValue: string | null;
@@ -82,16 +82,37 @@ export type MenuTarget =
   | { kind: "style"; area: string; style: string }
   | { kind: "kit-tier"; tier: string };
 
-/** One left-menu sub-item, derived from a categories row. */
+/**
+ * One selectable left-menu leaf, derived from a categories row. A leaf sits
+ * either directly under a group or under a section inside a group.
+ */
 export type MenuSub = {
   id: string;
+  /** Id of the top-level group this leaf belongs to. */
   category: string;
+  /** Section containing this leaf, when it is not directly under the group. */
+  section?: { id: string; label: string };
   label: string;
   /** Name of the source category for style splits; otherwise the label. */
   sourceName: string;
   blurb?: string;
   target: MenuTarget;
 };
+
+/** A non-selectable section inside a group, holding leaves. */
+export type MenuSection = {
+  id: string;
+  /** Id of the top-level group this section belongs to. */
+  category: string;
+  label: string;
+  blurb?: string;
+  leaves: MenuSub[];
+};
+
+/** One entry in a group's menu, in display order: a leaf or a section. */
+export type MenuEntry =
+  | { kind: "leaf"; leaf: MenuSub }
+  | { kind: "section"; section: MenuSection };
 
 export type Brand = {
   brand: string;
