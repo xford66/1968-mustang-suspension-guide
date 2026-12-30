@@ -3,22 +3,21 @@
 import { useState } from "react";
 import { useCatalog } from "./CatalogProvider";
 import type { Selection } from "./HomeClient";
-import { CATEGORIES, type CategoryId } from "@/data/categories";
-import type { SubcategoryId } from "@/data/subcategories";
+import type { CategoryId, SubcategoryId } from "@/lib/types";
 import { menuGroups, menuSubById, menuSubItems, menuSubReady } from "@/lib/menu";
 import {
   kitPhoto,
   overviewLines,
   partPhoto,
   splitPrice,
-  TIER_META,
+  styleLabel,
+  tierLabel,
+  type Catalog,
   type Kit,
   type Part,
-  styleLabel,
-  type Catalog,
 } from "@/lib/catalog";
 import type { MenuSub } from "@/lib/menu";
-import type { MustangYear } from "@/data/years";
+import type { MustangYear } from "@/lib/types";
 
 type Props = {
   year: MustangYear;
@@ -38,9 +37,8 @@ type Group = {
 export function PartsWorkspace({ year, category, subcategory, selected, onSelect }: Props) {
   const catalog = useCatalog();
   // Groups and sub-items come from the Neon categories table.
-  const fromDb = menuGroups(catalog.menuCategories);
   const categoryLabel =
-    (fromDb.length > 0 ? fromDb : CATEGORIES).find((c) => c.id === category)?.label ?? "Parts";
+    menuGroups(catalog.menuCategories).find((c) => c.id === category)?.label ?? "Parts";
   const meta = menuSubById(catalog, subcategory);
   const ready = meta ? menuSubReady(catalog, meta, year) : false;
 
@@ -193,6 +191,7 @@ function KitRow({
   active: boolean;
   onSelect: () => void;
 }) {
+  const catalog = useCatalog();
   const price = splitPrice(kit.priceRange);
   return (
     <div className={active ? "ra-row active" : "ra-row"} onClick={onSelect}>
@@ -212,7 +211,7 @@ function KitRow({
             Info
           </button>
         </div>
-        <div className="ra-name">{kit.tier ? `${TIER_META[kit.tier].title} kit` : "Kit"}</div>
+        <div className="ra-name">{kit.tier ? `${tierLabel(catalog, kit.tier)} kit` : "Kit"}</div>
         {overviewLines(kit.overview).map((line, i) => (
           <div key={i} className="ra-line">
             {line}
@@ -242,7 +241,7 @@ function groupsFor(catalog: Catalog, sub: MenuSub, year: MustangYear): Group[] {
   const { parts, kits } = menuSubItems(catalog, sub, year);
   if (sub.target.kind === "style") {
     const style = sub.target.style;
-    return [{ key: style, label: styleLabel(style), parts, kits: [] }];
+    return [{ key: style, label: styleLabel(catalog.labels, style), parts, kits: [] }];
   }
   return [{ key: sub.id, label: sub.label, parts, kits }];
 }

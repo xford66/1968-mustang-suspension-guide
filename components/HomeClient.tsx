@@ -6,11 +6,9 @@ import { PartDetailPane } from "./PartDetailPane";
 import { PartsWorkspace } from "./PartsWorkspace";
 import { YearSelector } from "./YearSelector";
 import { useCatalog } from "./CatalogProvider";
-import type { CategoryId } from "@/data/categories";
-import { findKit, findPart } from "@/lib/catalog";
-import type { SubcategoryId } from "@/data/subcategories";
-import { defaultMenuSub } from "@/lib/menu";
-import type { MustangYear } from "@/data/years";
+import { findKit, findPart, setting } from "@/lib/catalog";
+import { defaultMenuSub, menuGroups, menuSubsFor } from "@/lib/menu";
+import type { CategoryId, MustangYear, SubcategoryId } from "@/lib/types";
 
 export type Selection =
   | { kind: "part"; slug: string }
@@ -19,9 +17,27 @@ export type Selection =
 
 export function HomeClient() {
   const catalog = useCatalog();
-  const [year, setYear] = useState<MustangYear>(1968);
-  const [category, setCategory] = useState<CategoryId>("suspension");
-  const [subcategory, setSubcategory] = useState<SubcategoryId>("factory-uca");
+  // Opening view from site_settings, validated against the loaded catalog.
+  const [year, setYear] = useState<MustangYear>(() => {
+    const fromSettings = Number(setting(catalog, "default_year"));
+    return catalog.years.some((y) => y.year === fromSettings)
+      ? fromSettings
+      : (catalog.years[0]?.year ?? fromSettings);
+  });
+  const [category, setCategory] = useState<CategoryId>(() => {
+    const fromSettings = setting(catalog, "default_category");
+    const groups = menuGroups(catalog.menuCategories);
+    return groups.some((g) => g.id === fromSettings)
+      ? fromSettings
+      : (groups[0]?.id ?? fromSettings);
+  });
+  const [subcategory, setSubcategory] = useState<SubcategoryId>(() => {
+    const fromSettings = setting(catalog, "default_subcategory");
+    const subs = menuSubsFor(catalog, category);
+    return subs.some((s) => s.id === fromSettings)
+      ? fromSettings
+      : (defaultMenuSub(catalog, category, year)?.id ?? subs[0]?.id ?? "");
+  });
   const [selected, setSelected] = useState<Selection>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const detailRef = useRef<HTMLDivElement>(null);
@@ -96,7 +112,7 @@ export function HomeClient() {
             >
               Menu
             </button>
-            <p className="mobile-title">Parts Guide</p>
+            <p className="mobile-title">{setting(catalog, "short_name")}</p>
           </div>
           <YearSelector selected={year} onSelect={setYear} />
         </header>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAllParts, getPartBySlug, partPhoto, styleLabel, vendorPage } from "@/lib/data";
+import { makerUrl, soldAsLabel, styleLabel } from "@/lib/catalog";
+import { getAllParts, getCatalog, getPartBySlug, partPhoto } from "@/lib/data";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -14,10 +15,10 @@ export async function generateStaticParams() {
 
 export default async function PartPage({ params }: Props) {
   const { slug } = await params;
-  const part = await getPartBySlug(slug);
+  const [part, catalog] = await Promise.all([getPartBySlug(slug), getCatalog()]);
   if (!part) notFound();
   const photo = partPhoto(part);
-  const maker = vendorPage(part.brand);
+  const maker = makerUrl(catalog, part);
 
   return (
     <main className="page narrow">
@@ -27,7 +28,7 @@ export default async function PartPage({ params }: Props) {
       <p className="eyebrow">{part.brand}</p>
       <h1>{part.name}</h1>
       <p className="lede">
-        {[styleLabel(part.style), part.pn].filter(Boolean).join(" · ")}
+        {[styleLabel(catalog.labels, part.style), part.pn].filter(Boolean).join(" · ")}
       </p>
       <div className="detail-photo page-photo">
         {photo ? (
@@ -37,16 +38,8 @@ export default async function PartPage({ params }: Props) {
         )}
       </div>
       <ul className="tags">
-        {part.style ? <li>{styleLabel(part.style)}</li> : null}
-        {part.soldAs ? (
-          <li>
-            {part.soldAs === "each"
-              ? "Sold each"
-              : part.soldAs === "pair"
-                ? "Sold as a pair"
-                : `Sold as a ${part.soldAs}`}
-          </li>
-        ) : null}
+        {part.style ? <li>{styleLabel(catalog.labels, part.style)}</li> : null}
+        {part.soldAs ? <li>Sold: {soldAsLabel(catalog.labels, part.soldAs)}</li> : null}
         {part.tags.map((tag) => (
           <li key={tag}>{tag}</li>
         ))}

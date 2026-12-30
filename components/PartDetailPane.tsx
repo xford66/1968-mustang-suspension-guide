@@ -1,8 +1,8 @@
 "use client";
 
-import type { Kit } from "@/data/kits";
-import type { Part } from "@/data/parts";
-import { kitPhoto, partPhoto, soldAsLabel, styleLabel, vendorPage } from "@/lib/catalog";
+import { useCatalog } from "./CatalogProvider";
+import { kitPhoto, makerUrl, partPhoto, soldAsLabel, styleLabel } from "@/lib/catalog";
+import type { Kit, Part } from "@/lib/types";
 
 type Props = {
   part?: Part;
@@ -11,6 +11,7 @@ type Props = {
 };
 
 export function PartDetailPane({ part, kit, onClose }: Props) {
+  const catalog = useCatalog();
   if (!part && !kit) {
     return (
       <aside className="detail-pane">
@@ -27,7 +28,7 @@ export function PartDetailPane({ part, kit, onClose }: Props) {
   ) : null;
 
   if (kit) {
-    const url = vendorPage(kit.brand);
+    const url = makerUrl(catalog, kit);
     const photo = kitPhoto(kit);
     return (
       <aside className="detail-pane">
@@ -81,7 +82,7 @@ export function PartDetailPane({ part, kit, onClose }: Props) {
 
   if (!part) return null;
 
-  const url = vendorPage(part.brand);
+  const url = makerUrl(catalog, part);
   const photo = partPhoto(part);
   return (
     <aside className="detail-pane">
@@ -99,7 +100,7 @@ export function PartDetailPane({ part, kit, onClose }: Props) {
       <p className="kit-brand">{part.brand}</p>
       <h2>{part.name}</h2>
       <p className="lede">
-        {[styleLabel(part.style), part.pn].filter(Boolean).join(" · ")}
+        {[styleLabel(catalog.labels, part.style), part.pn].filter(Boolean).join(" · ")}
       </p>
       <dl className="detail-dl">
         <div>
@@ -108,7 +109,7 @@ export function PartDetailPane({ part, kit, onClose }: Props) {
         </div>
         <div>
           <dt>Sold</dt>
-          <dd>{soldAsLabel(part.soldAs) || "—"}</dd>
+          <dd>{soldAsLabel(catalog.labels, part.soldAs) || "—"}</dd>
         </div>
         <div>
           <dt>Fits</dt>

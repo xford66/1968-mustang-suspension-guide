@@ -1,7 +1,7 @@
 "use client";
 
 import { useCatalog } from "./CatalogProvider";
-import { YEARS, YEAR_NOTES, yearPhoto, type MustangYear } from "@/data/years";
+import type { MustangYear } from "@/lib/types";
 
 type Props = {
   selected: MustangYear;
@@ -9,12 +9,7 @@ type Props = {
 };
 
 export function YearSelector({ selected, onSelect }: Props) {
-  const { years } = useCatalog();
-  // Years, notes and photos come from Neon; fall back to the built-in list.
-  const list =
-    years.length > 0
-      ? years
-      : YEARS.map((year) => ({ year, note: YEAR_NOTES[year], photo: yearPhoto(year) }));
+  const { years: list } = useCatalog();
   const note = list.find((y) => y.year === selected)?.note ?? "";
 
   return (
@@ -32,11 +27,9 @@ export function YearSelector({ selected, onSelect }: Props) {
               aria-pressed={active}
             >
               <span className="year-label">{year}</span>
-              <img
-                src={photo || yearPhoto(year)}
-                alt={`${year} Mustang`}
-                className="year-photo"
-              />
+              {photo ? (
+                <img src={photo} alt={`${year} Mustang`} className="year-photo" />
+              ) : null}
             </button>
           );
         })}

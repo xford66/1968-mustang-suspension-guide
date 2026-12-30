@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAllKits, getKitBySlug, kitPhoto, TIER_META, vendorPage } from "@/lib/data";
+import { makerUrl, tierLabel } from "@/lib/catalog";
+import { getAllKits, getCatalog, getKitBySlug, kitPhoto } from "@/lib/data";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -14,10 +15,10 @@ export async function generateStaticParams() {
 
 export default async function KitPage({ params }: Props) {
   const { slug } = await params;
-  const kit = await getKitBySlug(slug);
+  const [kit, catalog] = await Promise.all([getKitBySlug(slug), getCatalog()]);
   if (!kit) notFound();
   const photo = kitPhoto(kit);
-  const maker = vendorPage(kit.brand);
+  const maker = makerUrl(catalog, kit);
 
   return (
     <main className="page narrow">
@@ -26,7 +27,7 @@ export default async function KitPage({ params }: Props) {
       </Link>
       <p className="eyebrow">{kit.brand}</p>
       <h1>{kit.name}</h1>
-      <p className="lede">{kit.tier ? TIER_META[kit.tier].title : "Kit"}</p>
+      <p className="lede">{kit.tier ? tierLabel(catalog, kit.tier) : "Kit"}</p>
       <div className="detail-photo page-photo">
         {photo ? (
           <img src={photo} alt={`${kit.brand} ${kit.name}`} className="kit-photo-img" />
