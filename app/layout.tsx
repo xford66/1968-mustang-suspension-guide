@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
 import { CatalogProvider } from "@/components/CatalogProvider";
+import { setting } from "@/lib/catalog";
 import { getCatalog } from "@/lib/data";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: SITE_NAME,
-  openGraph: { siteName: SITE_NAME, type: "website" },
-  description:
-    "Compare first-gen Mustang suspension kits by year, install type, and budget.",
-};
+/** Site name/description come from the Neon site_settings table. */
+export async function generateMetadata(): Promise<Metadata> {
+  const catalog = await getCatalog();
+  const siteName = setting(catalog, "site_name");
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: siteName,
+    openGraph: { siteName, type: "website" },
+    description: setting(catalog, "description"),
+  };
+}
 
 // Catalog comes from Neon; rebuild static pages at most once an hour (ISR).
 export const revalidate = 3600;

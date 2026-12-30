@@ -18,16 +18,18 @@ import "server-only";
 
 import { cache } from "react";
 import { neon } from "@neondatabase/serverless";
-import { YEARS, yearPhoto } from "../data/years";
-import type { MenuCategoryRow } from "../data/subcategories";
 import { menuGroups } from "./menu";
 import type {
+  Brand,
   Catalog,
   Category,
   CategoryId,
   Kit,
+  LabelRow,
+  MenuCategoryRow,
   MustangYear,
   Part,
+  SiteSettings,
   Tier,
   YearInfo,
 } from "./catalog";
@@ -77,6 +79,8 @@ type KitRow = {
   tags: string[];
   photo: string | null;
   sort: number | null;
+  source_url: string | null;
+  verified_at: string | null;
   years: number[];
 };
 
@@ -95,6 +99,8 @@ type PartRow = {
   tags: string[];
   photo: string | null;
   sort: number | null;
+  source_url: string | null;
+  verified_at: string | null;
   years: number[];
 };
 
@@ -104,6 +110,28 @@ type CategoryRow = {
   parent_id: string | null;
   display_order: number;
   ready: boolean;
+  icon: string | null;
+  blurb: string | null;
+  kind: string | null;
+  filter_field: string | null;
+  filter_value: string | null;
+  source_category: string | null;
+};
+
+type BrandRow = {
+  brand: string;
+  homepage_url: string | null;
+};
+
+type SettingRow = {
+  key: string;
+  value: string | null;
+};
+
+type LabelDbRow = {
+  field: string;
+  value: string;
+  label: string;
 };
 
 type YearRow = {
@@ -112,22 +140,12 @@ type YearRow = {
   photo_url: string | null;
 };
 
-// ---------------------------------------------------------------------------
-// Validation: fail loudly on values the UI types can't represent.
-// ---------------------------------------------------------------------------
-
-const YEAR_SET = new Set<number>(YEARS);
-
-function toYears(values: number[] | null, where: string): MustangYear[] {
-  return (values ?? []).map((y) => {
-    const year = Number(y);
-    if (!YEAR_SET.has(year)) throw new Error(`Unexpected year ${y} for ${where} in Neon data`);
-    return year as MustangYear;
-  });
+/** Years come from the part_years/kit_years tables; no hardcoded year list. */
+function toYears(values: number[] | null): MustangYear[] {
+  return (values ?? []).map((y) => Number(y));
 }
 
 function toKit(row: KitRow): Kit {
-  const where = `kits.${row.slug}`;
   return {
     slug: row.slug,
     brand: row.brand,
@@ -135,13 +153,15 @@ function toKit(row: KitRow): Kit {
     // Unknown or blank tiers are kept as given (null when blank) instead of failing.
     tier: row.tier ? (row.tier as Tier) : null,
     categoryId: row.category_id,
-    years: toYears(row.years, `${where} (kit_years)`),
+    years: toYears(row.years),
     overview: row.overview,
     tags: row.tags ?? [],
     install: row.install,
     priceRange: row.price_range,
     details: row.details,
     photo: row.photo ?? undefined,
+    sourceUrl: row.source_url?.trim() || undefined,
+    verifiedAt: row.verified_at ?? undefined,
   };
 }
 
@@ -161,7 +181,7 @@ function toPart(row: PartRow, categoryIds: Set<string>): Part {
     pn: row.pn ?? "",
     area: row.category_id,
     style: row.style?.trim() ? row.style.trim() : null,
-    years: toYears(row.years, `${where} (part_years)`),
+    years: toYears(row.years),
     soldAs: row.sold_as?.trim() ?? "",
     overview: row.overview,
     tags: row.tags ?? [],
@@ -169,6 +189,8 @@ function toPart(row: PartRow, categoryIds: Set<string>): Part {
     priceRange: row.price_range,
     details: row.details,
     photo: row.photo ?? undefined,
+    sourceUrl: row.source_url?.trim() || undefined,
+    verifiedAt: row.verified_at ?? undefined,
   };
 }
 
@@ -183,11 +205,13 @@ function toPart(row: PartRow, categoryIds: Set<string>): Part {
  */
 export const getCatalog = cache(async (): Promise<Catalog> => {
   const sql = db();
-  const [kitRows, partRows, categoryRows, yearRows] = (await sql.transaction(
+  const [kitRows, partRows, categoryRows, yearRows, brandRows, settingRows, labelRows] =
+    (await sql.transaction(
     [
       sql`
         SELECT k.slug, k.category_id, k.brand, k.name, k.tier, k.overview,
                k.install, k.details, k.price_range, k.tags, k.photo, k.sort,
+               k.source_url, k.verified_at::text AS verified_at,
                COALESCE(
                  (SELECT array_agg(ky.year ORDER BY ky.year)
                     FROM kit_years ky WHERE ky.kit_slug = k.slug),
@@ -198,6 +222,7 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
       sql`
         SELECT p.slug, p.category_id, p.brand, p.name, p.pn, p.style, p.sold_as,
                p.overview, p.install, p.details, p.price_range, p.tags, p.photo, p.sort,
+               p.source_url, p.verified_at::text AS verified_at,
                COALESCE(
                  (SELECT array_agg(py.year ORDER BY py.year)
                     FROM part_years py WHERE py.part_slug = p.slug),
@@ -206,16 +231,28 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
           FROM parts p
          ORDER BY p.sort NULLS LAST, p.brand, p.name, p.slug`,
       sql`
-        SELECT id, name, parent_id, display_order, ready
+        SELECT id, name, parent_id, display_order, ready, icon, blurb, kind,
+               filter_field, filter_value, source_category
           FROM categories
          ORDER BY display_order, id`,
       sql`
         SELECT year, note, photo_url
           FROM years
          ORDER BY year`,
+      sql`
+        SELECT brand, homepage_url
+          FROM brands
+         ORDER BY brand`,
+      sql`
+        SELECT key, value
+          FROM site_settings`,
+      sql`
+        SELECT field, value, label
+          FROM labels
+         ORDER BY field, value`,
     ],
     { readOnly: true },
-  )) as [KitRow[], PartRow[], CategoryRow[], YearRow[]];
+  )) as [KitRow[], PartRow[], CategoryRow[], YearRow[], BrandRow[], SettingRow[], LabelDbRow[]];
 
   // Display order comes from the `sort` column (curated card order).
   const kits = kitRows.map(toKit);
@@ -228,6 +265,28 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
     parentId: row.parent_id,
     displayOrder: Number(row.display_order),
     ready: Boolean(row.ready),
+    icon: row.icon,
+    blurb: row.blurb,
+    kind: row.kind,
+    filterField: row.filter_field,
+    filterValue: row.filter_value,
+    sourceCategory: row.source_category,
+  }));
+
+  const brands: Brand[] = brandRows.map((row) => ({
+    brand: row.brand,
+    homepageUrl: row.homepage_url,
+  }));
+
+  const settings: SiteSettings = {};
+  for (const row of settingRows) {
+    if (row.value != null) settings[row.key] = row.value;
+  }
+
+  const labels: LabelRow[] = labelRows.map((row) => ({
+    field: row.field,
+    value: row.value,
+    label: row.label,
   }));
 
   if (kits.length === 0 && parts.length === 0) {
@@ -239,7 +298,7 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
   // Top-level categories, in display order.
   const categories: Category[] = menuGroups(menuCategories);
 
-  // Roll nested categories (e.g. upper-control-arms -> suspension) up to their root.
+  // Roll nested categories up to their root group.
   const parentOf = new Map(categoryRows.map((row) => [row.id, row.parent_id]));
   const rootOf = (id: string): string => {
     let current = id;
@@ -257,14 +316,23 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
     if (root in categoryCounts) categoryCounts[root] += 1;
   }
 
-  const years: YearInfo[] = yearRows
-    .filter((row) => YEAR_SET.has(Number(row.year)))
-    .map((row) => {
-      const year = Number(row.year) as MustangYear;
-      return { year, note: row.note ?? "", photo: row.photo_url ?? yearPhoto(year) };
-    });
+  const years: YearInfo[] = yearRows.map((row) => ({
+    year: Number(row.year),
+    note: row.note ?? "",
+    photo: row.photo_url ?? "",
+  }));
 
-  return { kits, parts, categories, menuCategories, categoryCounts, years };
+  return {
+    kits,
+    parts,
+    categories,
+    menuCategories,
+    categoryCounts,
+    years,
+    settings,
+    brands,
+    labels,
+  };
 });
 
 export async function getAllKits(): Promise<Kit[]> {

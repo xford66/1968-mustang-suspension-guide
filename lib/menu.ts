@@ -1,40 +1,31 @@
 /**
- * Left-menu structure, built from the Neon \`categories\` table.
+ * Left-menu structure, built entirely from the Neon `categories` table.
  *
- * Top-level rows (parent_id NULL) are the menu groups; rows with a parent are
- * the sub-items under that group, both ordered by display_order.
+ * Rows with no parent are the menu groups. Child rows become sub-items
+ * according to their `kind`:
+ * - "category" (or blank): lists parts/kits filed under that row.
+ * - "source": not a menu item itself; it is the category that style rows
+ *   split (see below).
+ * - "style": lists parts filed under `source_category` whose filter field
+ *   (parts.style) equals `filter_value`. Parts with a blank style are listed
+ *   under every style split of their source category so they stay reachable.
+ * - "kit-tier": lists kits whose tier equals `filter_value`.
  *
- * Two kinds of menu entries have no category row of their own:
- * - "Factory Upper Control Arms" / "Tubular Upper Control Arms": the
- *   upper-control-arms row split by parts.style. They sit where that row sits.
- * - The kit groups (Bolt-on, Mustang II / IFS, Full Chassis): kits are split by
- *   kits.tier. They sit where the mustang-ii row sits. That row is shown as its
- *   own sub-item only when parts are filed directly under it.
- *
- * Whether a sub-item is "ready" (shows its list instead of "Soon") depends on
- * the selected year: it is ready when it has parts or kits for that year.
+ * Labels, icons, blurbs and ordering all come from the rows. Whether a
+ * sub-item is "ready" depends on the selected year: it is ready when it has
+ * parts or kits for that year.
  */
 
-import type { Kit } from "../data/kits";
-import type { Part } from "../data/parts";
-import type { MustangYear } from "../data/years";
-import type { Category } from "../data/categories";
-import type { MenuCategoryRow, MenuSub } from "../data/subcategories";
+import type {
+  Category,
+  Kit,
+  MenuCategoryRow,
+  MenuSub,
+  MustangYear,
+  Part,
+} from "./types";
 
 export type { MenuCategoryRow, MenuSub };
-
-const STYLE_SPLIT_AREA = "upper-control-arms";
-const STYLE_SPLIT = [
-  { id: "factory-uca", style: "factory", prefix: "Factory" },
-  { id: "tubular-uca", style: "tubular", prefix: "Tubular" },
-] as const;
-const KIT_GROUPS = [
-  { id: "kits-bolton", tier: "bolt-on", label: "Bolt-on / Factory-style Kits" },
-  { id: "kits-mii", tier: "mustang-ii", label: "Mustang II / IFS Kits" },
-  { id: "kits-full", tier: "full-chassis", label: "Full Chassis / Pro-touring Kits" },
-] as const;
-const KIT_ANCHOR = "mustang-ii";
-const KIT_PARENT = "suspension";
 
 export type MenuSource = {
   menuCategories: MenuCategoryRow[];
@@ -51,67 +42,61 @@ export function menuGroups(rows: MenuCategoryRow[]): Category[] {
   return rows
     .filter((r) => r.parentId === null)
     .sort(byOrder)
-    .map((r) => ({ id: r.id, label: r.name }));
+    .map((r) => ({
+      id: r.id,
+      label: r.name,
+      icon: r.icon ?? undefined,
+      blurb: r.blurb ?? undefined,
+    }));
 }
 
 function hasPartsIn(parts: Part[], area: string): boolean {
   return parts.some((p) => p.area === area);
 }
 
+function subForRow(source: MenuSource, row: MenuCategoryRow): MenuSub | null {
+  const category = row.parentId ?? "";
+  const base = {
+    id: row.id,
+    category,
+    label: row.name,
+    blurb: row.blurb ?? undefined,
+  };
+  switch (row.kind) {
+    case "source":
+      return null;
+    case "style": {
+      const area = row.sourceCategory ?? row.id;
+      const sourceRow = source.menuCategories.find((r) => r.id === area);
+      return {
+        ...base,
+        sourceName: sourceRow?.name ?? row.name,
+        target: { kind: "style", area, style: row.filterValue ?? "" },
+      };
+    }
+    case "kit-tier":
+      return {
+        ...base,
+        sourceName: row.name,
+        target: { kind: "kit-tier", tier: row.filterValue ?? "" },
+      };
+    default:
+      return {
+        ...base,
+        sourceName: row.name,
+        target: { kind: "category", area: row.id },
+      };
+  }
+}
+
 /** Sub-items of one top-level group, in display order. */
 export function menuSubsFor(source: MenuSource, category: string): MenuSub[] {
   const { menuCategories, parts } = source;
-  const children = menuCategories
+  const out = menuCategories
     .filter((r) => r.parentId === category)
-    .sort(byOrder);
-  const out: MenuSub[] = [];
-  const kitGroups = (): MenuSub[] =>
-    KIT_GROUPS.map((g) => ({
-      id: g.id,
-      category,
-      label: g.label,
-      sourceName: g.label,
-      target: { kind: "kit-tier", tier: g.tier },
-    }));
-
-  const anchorPresent = children.some((r) => r.id === KIT_ANCHOR);
-  for (const row of children) {
-    if (row.id === STYLE_SPLIT_AREA) {
-      for (const s of STYLE_SPLIT) {
-        out.push({
-          id: s.id,
-          category,
-          label: s.prefix + " " + row.name,
-          sourceName: row.name,
-          target: { kind: "style", area: row.id, style: s.style },
-        });
-      }
-      continue;
-    }
-    if (category === KIT_PARENT && row.id === KIT_ANCHOR) {
-      // Parts filed directly under mustang-ii keep their own sub-item.
-      if (hasPartsIn(parts, row.id)) {
-        out.push({
-          id: row.id,
-          category,
-          label: row.name,
-          sourceName: row.name,
-          target: { kind: "category", area: row.id },
-        });
-      }
-      out.push(...kitGroups());
-      continue;
-    }
-    out.push({
-      id: row.id,
-      category,
-      label: row.name,
-      sourceName: row.name,
-      target: { kind: "category", area: row.id },
-    });
-  }
-  // Kit groups have no row: if the anchor row is missing, put them last.
-  if (category === KIT_PARENT && !anchorPresent) out.push(...kitGroups());
+    .sort(byOrder)
+    .map((row) => subForRow(source, row))
+    .filter((sub): sub is MenuSub => sub !== null);
 
   // Parts filed directly under a top-level category (not one of its subcategories).
   if (hasPartsIn(parts, category) && !out.some((s) => s.id === category)) {
@@ -149,7 +134,7 @@ export function menuSubItems(
         (p) =>
           p.area === t.area &&
           p.years.includes(year) &&
-          // Parts with no style are listed under both arm styles so they stay reachable.
+          // Parts with no style are listed under every style split.
           (p.style === t.style || !p.style),
       ),
       kits: [],

@@ -28,16 +28,16 @@ invented. Verify fitment with the manufacturer before buying.
 
 ## Code map
 
-- `lib/data.ts`: server-only database queries (kits, parts, categories, years)
+- `lib/data.ts`: server-only database queries (kits, parts, categories, years, brands, site settings, labels)
 - `lib/catalog.ts`: client-safe types and pure helpers
 - `lib/menu.ts`: builds the left menu from the Neon categories
-- `lib/site.ts`: site name and public URL (metadata, sitemap, robots)
+- `lib/site.ts`: public URL (metadata, sitemap, robots); site name/description are in the `site_settings` table
 - `components/CatalogProvider.tsx`: hands the catalog to client components
 - `components/HomeClient.tsx`, `CategorySidebar.tsx`, `YearSelector.tsx`,
   `PartsWorkspace.tsx`, `PartDetailPane.tsx`: the home page layout
 - `app/`: home, `kits/[slug]`, `parts/[slug]`, `sitemap.ts`, `robots.ts`,
   `not-found.tsx`, `error.tsx`
-- `data/`: TypeScript types and the original static seed data
+- `lib/types.ts`: catalog types (all values come from Neon tables)
 - `docs/photos-needed.csv`: running list of part photos still needed
 
 ## Run locally

@@ -1,26 +1,13 @@
 "use client";
 
 import { useCatalog } from "./CatalogProvider";
-import { CATEGORIES, type CategoryId } from "@/data/categories";
-import type { SubcategoryId } from "@/data/subcategories";
+import { setting } from "@/lib/catalog";
 import { menuGroups, menuSubsFor, menuSubReady } from "@/lib/menu";
-import type { MustangYear } from "@/data/years";
+import type { CategoryId, MustangYear, SubcategoryId } from "@/lib/types";
 
-const ICONS: Record<string, string> = {
-  engine: "EN",
-  interior: "IN",
-  suspension: "SU",
-  steering: "ST",
-  brakes: "BR",
-  "wheels-tires": "WT",
-  transmission: "TR",
-  "rear-end": "RE",
-  body: "BD",
-  electrical: "EL",
-};
-
-function iconFor(id: string, label: string): string {
-  return ICONS[id] ?? label.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase();
+/** Icon text from the categories table; first letters of the label as fallback. */
+function iconFor(icon: string | undefined, label: string): string {
+  return icon || label.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase();
 }
 
 type Props = {
@@ -42,16 +29,24 @@ export function CategorySidebar({
 }: Props) {
   const catalog = useCatalog();
   // Groups and sub-items both come from the Neon categories table.
-  const fromDb = menuGroups(catalog.menuCategories);
-  const categories = fromDb.length > 0 ? fromDb : CATEGORIES;
+  const categories = menuGroups(catalog.menuCategories);
+  const tagline = setting(catalog, "tagline");
+  const shortName = setting(catalog, "short_name");
+  const soonLabel = setting(catalog, "soon_label", "Soon");
+  const brandMark = shortName
+    .split(/\s+/)
+    .map((word) => word.charAt(0))
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
     <aside className={open ? "sidebar open" : "sidebar"}>
       <div className="brand-lockup">
-        <p className="brand-mark">PG</p>
+        <p className="brand-mark">{brandMark}</p>
         <div className="brand-text">
-          <p className="eyebrow">First-gen Mustang</p>
-          <h1>Parts Guide</h1>
+          <p className="eyebrow">{tagline}</p>
+          <h1>{shortName}</h1>
         </div>
       </div>
       <p className="sidebar-label">Categories</p>
@@ -72,7 +67,7 @@ export function CategorySidebar({
                 title={cat.label}
               >
                 <span className={anyReady ? "cat-icon ready" : "cat-icon"}>
-                  {iconFor(cat.id, cat.label)}
+                  {iconFor(cat.icon, cat.label)}
                 </span>
                 <span className="side-label">{cat.label}</span>
                 <span className="caret">{isOpen ? "\u25be" : "\u25b8"}</span>
@@ -89,7 +84,7 @@ export function CategorySidebar({
                         onClick={() => onSubcategory(sub.id)}
                       >
                         <span className="side-label">{sub.label}</span>
-                        {!sub.ready ? <span className="soon">Soon</span> : null}
+                        {!sub.ready ? <span className="soon">{soonLabel}</span> : null}
                       </button>
                     );
                   })}

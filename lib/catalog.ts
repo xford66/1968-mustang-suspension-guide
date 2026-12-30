@@ -4,35 +4,36 @@
  * Nothing in this module touches the database, so both server components and
  * client components can import it. The data itself is loaded on the server by
  * `lib/data.ts` and handed to client components through `CatalogProvider`.
+ * All catalog values (labels, brands, settings, years, parts) come from Neon
+ * tables; helpers here only look them up or format them.
  */
 
-import type { Kit, Tier } from "../data/kits";
-import type { Part, PartStyle } from "../data/parts";
-import type { MustangYear } from "../data/years";
-import type { Category, CategoryId } from "../data/categories";
-import type { ArmStyleId, SuspensionAreaId } from "../data/suspension-areas";
-import type { MenuCategoryRow } from "../data/subcategories";
+import type {
+  Brand,
+  Category,
+  CategoryId,
+  Kit,
+  LabelRow,
+  MenuCategoryRow,
+  MustangYear,
+  Part,
+  PartStyle,
+  SiteSettings,
+  Tier,
+} from "./types";
 
-export type { Kit, Part, Tier, PartStyle, MustangYear, Category, CategoryId };
-export { VENDOR_PAGES, vendorPage } from "../data/vendors";
-
-/** Display metadata for each kit tier (UI copy, not catalog data). */
-export const TIER_META: Record<Tier, { title: string; blurb: string }> = {
-  "bolt-on": {
-    title: "Bolt-on / factory style",
-    blurb:
-      "Uses stock mounting points. Tubular arms, coilovers, sway bars. Weekend-garage friendly.",
-  },
-  "mustang-ii": {
-    title: "Mustang II / IFS swap",
-    blurb:
-      "Replaces the front clip with a Mustang II-style independent front suspension. Cutting and welding required.",
-  },
-  "full-chassis": {
-    title: "Full chassis / pro-touring",
-    blurb:
-      "New subframe or complete chassis under the body. Biggest geometry and ride-quality jump.",
-  },
+export type {
+  Brand,
+  Category,
+  CategoryId,
+  Kit,
+  LabelRow,
+  MenuCategoryRow,
+  MustangYear,
+  Part,
+  PartStyle,
+  SiteSettings,
+  Tier,
 };
 
 export type YearInfo = {
@@ -52,7 +53,75 @@ export type Catalog = {
   years: YearInfo[];
   /** Every row of the Neon categories table (groups and subcategories). */
   menuCategories: MenuCategoryRow[];
+  /** site_settings key/value rows. */
+  settings: SiteSettings;
+  /** brands table rows. */
+  brands: Brand[];
+  /** labels table rows (display text for field values). */
+  labels: LabelRow[];
 };
+
+/** A site_settings value, or the fallback when the row is missing/blank. */
+export function setting(catalog: Catalog, key: string, fallback = ""): string {
+  const value = catalog.settings[key]?.trim();
+  return value ? value : fallback;
+}
+
+function capitalize(value: string): string {
+  const v = value.trim();
+  return v ? v.charAt(0).toUpperCase() + v.slice(1) : "";
+}
+
+/**
+ * Display label for a field value from the labels table
+ * Falls back to capitalizing
+ * the raw value when no label row exists.
+ */
+export function labelFor(
+  labels: LabelRow[],
+  field: string,
+  value: string | null | undefined,
+): string {
+  if (!value?.trim()) return "";
+  const row = labels.find((l) => l.field === field && l.value === value.trim());
+  return row?.label ?? capitalize(value);
+}
+
+export function styleLabel(labels: LabelRow[], style: PartStyle | null | undefined): string {
+  return labelFor(labels, "style", style);
+}
+
+export function soldAsLabel(labels: LabelRow[], soldAs: string | null | undefined): string {
+  return labelFor(labels, "sold_as", soldAs);
+}
+
+/**
+ * Display title for a kit tier: a labels row (field "tier") when present,
+ * otherwise the kit-tier category row's name without a trailing "Kits".
+ */
+export function tierLabel(catalog: Catalog, tier: Tier | null | undefined): string {
+  if (!tier) return "";
+  const fromLabels = catalog.labels.find((l) => l.field === "tier" && l.value === tier);
+  if (fromLabels) return fromLabels.label;
+  const row = catalog.menuCategories.find(
+    (r) => r.kind === "kit-tier" && r.filterValue === tier,
+  );
+  if (row) return row.name.replace(/\s+kits$/i, "");
+  return capitalize(tier);
+}
+
+/** Brand homepage from the brands table, if one is recorded. */
+export function brandHomepage(brands: Brand[], brand: string): string | undefined {
+  return brands.find((b) => b.brand === brand)?.homepageUrl ?? undefined;
+}
+
+/** Maker link for a part/kit: its source_url, else the brand homepage. */
+export function makerUrl(
+  catalog: Catalog,
+  item: { brand: string; sourceUrl?: string },
+): string | undefined {
+  return item.sourceUrl?.trim() || brandHomepage(catalog.brands, item.brand);
+}
 
 export function findKit(kits: Kit[], slug: string): Kit | undefined {
   return kits.find((kit) => kit.slug === slug);
@@ -69,8 +138,8 @@ export function kitsForYear(kits: Kit[], year: MustangYear): Kit[] {
 export function partsForYear(
   parts: Part[],
   year: MustangYear,
-  area: SuspensionAreaId,
-  style: ArmStyleId = "all",
+  area: string,
+  style = "all",
 ): Part[] {
   return parts.filter((part) => {
     if (area !== "all" && part.area !== area) return false;
@@ -109,68 +178,30 @@ export function relatedParts(parts: Part[], part: Part, n = 4): Part[] {
     .slice(0, n);
 }
 
-export type InstallBadge = "Bolt-on" | "Weld-in" | "Pro install" | "Moderate";
-
-export function installBadge(item: Kit | Part): InstallBadge {
-  if ("tier" in item) {
-    switch (item.tier) {
-      case "bolt-on":
-        return "Bolt-on";
-      case "mustang-ii":
-        return "Weld-in";
-      case "full-chassis":
-        return "Pro install";
-    }
+/**
+ * Install badge text. Tier/install wording comes from the labels table
+ * (field "install", keyed by tier or by "bolt-on"/"moderate"); the only
+ * logic in code is detecting a bolt-on mention in the install text.
+ */
+export function installBadge(catalog: Catalog, item: Kit | Part): string {
+  if ("tier" in item && item.tier) {
+    const fromLabels = catalog.labels.find(
+      (l) => l.field === "install" && l.value === item.tier,
+    );
+    if (fromLabels) return fromLabels.label;
   }
-  return /bolt/i.test(item.install) ? "Bolt-on" : "Moderate";
+  const key = /bolt/i.test(item.install) ? "bolt-on" : "moderate";
+  return labelFor(catalog.labels, "install", key);
 }
 
-// ---------------------------------------------------------------------------
-// Photos
-// ---------------------------------------------------------------------------
-
-/**
- * Many part photos in the database are pictures of a different product type,
- * typically a coilover / suspension kit photo attached to a control-arm part
- * (e.g. the Scott Drake arms point at scott-drake-performance-shock-kit.jpg).
- * Until correct photos are loaded, treat those as missing so the UI shows the
- * "No photo yet" placeholder instead of the wrong product.
- */
-const KIT_PHOTO_WORDS =
-  /(^|[-_/.])(kits?|coil-?overs?|shocks?|systems?|packages?|conversions?|front-end|suspension|4-link|chassis|ifs|irs)([-_/.]|$)/i;
-
-export function isKitPhoto(photo: string): boolean {
-  const file = photo.split(/[?#]/)[0].split("/").pop() ?? photo;
-  return KIT_PHOTO_WORDS.test(file);
-}
-
-/** Photo to show for a part, or undefined when missing or clearly mismatched. */
+/** Photo to show for a part, from the database only. */
 export function partPhoto(part: Part): string | undefined {
-  if (!part.photo) return undefined;
-  if (part.area.endsWith("control-arms") && isKitPhoto(part.photo)) return undefined;
-  return part.photo;
+  return part.photo || undefined;
 }
 
-/**
- * Kit photos renamed to the kit's slug (copies in public/photos, see
- * photo-id-map). The database still stores the original filenames, so map
- * them here instead of changing Neon.
- */
-const KIT_PHOTO_BY_SLUG: Record<string, string> = {
-  "detroit-speed-aluma-frame": "/photos/detroit-speed-aluma-frame.jpg",
-  "global-west-coilover": "/photos/global-west-coilover.jpg",
-  "heidts-mustang-ii": "/photos/heidts-mustang-ii.jpg",
-  "heidts-prog-irs": "/photos/heidts-prog-irs.jpg",
-  "qa1-level-2": "/photos/qa1-level-2.webp",
-  "ridetech-streetgrip": "/photos/ridetech-streetgrip.jpg",
-  "scotts-hotrods-ifs": "/photos/scotts-hotrods-ifs.png",
-  "tcp-coilover": "/photos/tcp-coilover.webp",
-};
-
-/** Photo to show for a kit, or undefined when missing. Prefers the slug-named copy. */
+/** Photo to show for a kit, from the database only. */
 export function kitPhoto(kit: Kit): string | undefined {
-  if (!kit.photo) return undefined;
-  return KIT_PHOTO_BY_SLUG[kit.slug] ?? kit.photo;
+  return kit.photo || undefined;
 }
 
 /** Split a price range like "$150–$175 each" into the amount and "per each"/"per pair". */
@@ -197,5 +228,3 @@ export function overviewLines(text: string): string[] {
     .map((line) => line.trim())
     .filter(Boolean);
 }
-
-export { styleLabel, soldAsLabel } from "../data/parts";
