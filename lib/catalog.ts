@@ -61,8 +61,15 @@ export type Catalog = {
   labels: LabelRow[];
 };
 
+/**
+ * Lightweight lookup tables (no parts/kits/years) for pages that only need
+ * labels, brand links, tier names or settings — e.g. part/kit detail pages.
+ * Embedding the full Catalog there would repeat it in every prerendered page.
+ */
+export type CatalogMeta = Pick<Catalog, "menuCategories" | "settings" | "brands" | "labels">;
+
 /** A site_settings value, or the fallback when the row is missing/blank. */
-export function setting(catalog: Catalog, key: string, fallback = ""): string {
+export function setting(catalog: Pick<Catalog, "settings">, key: string, fallback = ""): string {
   const value = catalog.settings[key]?.trim();
   return value ? value : fallback;
 }
@@ -99,7 +106,10 @@ export function soldAsLabel(labels: LabelRow[], soldAs: string | null | undefine
  * Display title for a kit tier: a labels row (field "tier") when present,
  * otherwise the kit-tier category row's name without a trailing "Kits".
  */
-export function tierLabel(catalog: Catalog, tier: Tier | null | undefined): string {
+export function tierLabel(
+  catalog: Pick<Catalog, "labels" | "menuCategories">,
+  tier: Tier | null | undefined,
+): string {
   if (!tier) return "";
   const fromLabels = catalog.labels.find((l) => l.field === "tier" && l.value === tier);
   if (fromLabels) return fromLabels.label;
@@ -117,7 +127,7 @@ export function brandHomepage(brands: Brand[], brand: string): string | undefine
 
 /** Maker link for a part/kit: its source_url, else the brand homepage. */
 export function makerUrl(
-  catalog: Catalog,
+  catalog: Pick<Catalog, "brands">,
   item: { brand: string; sourceUrl?: string },
 ): string | undefined {
   return item.sourceUrl?.trim() || brandHomepage(catalog.brands, item.brand);
@@ -183,7 +193,7 @@ export function relatedParts(parts: Part[], part: Part, n = 4): Part[] {
  * (field "install", keyed by tier or by "bolt-on"/"moderate"); the only
  * logic in code is detecting a bolt-on mention in the install text.
  */
-export function installBadge(catalog: Catalog, item: Kit | Part): string {
+export function installBadge(catalog: Pick<Catalog, "labels">, item: Kit | Part): string {
   if ("tier" in item && item.tier) {
     const fromLabels = catalog.labels.find(
       (l) => l.field === "install" && l.value === item.tier,

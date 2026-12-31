@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { makerUrl, soldAsLabel, styleLabel } from "@/lib/catalog";
-import { getAllParts, getCatalog, getPartBySlug, partPhoto } from "@/lib/data";
+import { getCatalogMeta, getPartBySlug, getPartSlugs, partPhoto } from "@/lib/data";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -10,12 +10,12 @@ type Props = {
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  return (await getAllParts()).map((part) => ({ slug: part.slug }));
+  return (await getPartSlugs()).map((slug) => ({ slug }));
 }
 
 export default async function PartPage({ params }: Props) {
   const { slug } = await params;
-  const [part, catalog] = await Promise.all([getPartBySlug(slug), getCatalog()]);
+  const [part, catalog] = await Promise.all([getPartBySlug(slug), getCatalogMeta()]);
   if (!part) notFound();
   const photo = partPhoto(part);
   const maker = makerUrl(catalog, part);

@@ -4,8 +4,8 @@ import "server-only";
  * Server-side data access: every kit, part, category and model year the site
  * shows is loaded from the Neon Postgres database here.
  *
- * Server components call these functions directly. Client components get the
- * same data through <CatalogProvider> (mounted in app/layout.tsx) and the
+ * Server components call these functions directly. Homepage client components
+ * get the catalog through <CatalogProvider> (mounted in app/page.tsx) and the
  * pure helpers in lib/catalog.ts, so the database driver and connection
  * string never reach the browser.
  *
@@ -22,6 +22,7 @@ import { menuGroups } from "./menu";
 import type {
   Brand,
   Catalog,
+  CatalogMeta,
   Category,
   CategoryId,
   Kit,
@@ -194,6 +195,39 @@ function toPart(row: PartRow, categoryIds: Set<string>): Part {
   };
 }
 
+
+function toMenuCategories(rows: CategoryRow[]): MenuCategoryRow[] {
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    parentId: row.parent_id,
+    displayOrder: Number(row.display_order),
+    ready: Boolean(row.ready),
+    icon: row.icon,
+    blurb: row.blurb,
+    kind: row.kind,
+    filterField: row.filter_field,
+    filterValue: row.filter_value,
+    sourceCategory: row.source_category,
+  }));
+}
+
+function toBrands(rows: BrandRow[]): Brand[] {
+  return rows.map((row) => ({ brand: row.brand, homepageUrl: row.homepage_url }));
+}
+
+function toSettings(rows: SettingRow[]): SiteSettings {
+  const settings: SiteSettings = {};
+  for (const row of rows) {
+    if (row.value != null) settings[row.key] = row.value;
+  }
+  return settings;
+}
+
+function toLabels(rows: LabelDbRow[]): LabelRow[] {
+  return rows.map((row) => ({ field: row.field, value: row.value, label: row.label }));
+}
+
 // ---------------------------------------------------------------------------
 // Queries
 // ---------------------------------------------------------------------------
@@ -259,35 +293,10 @@ export const getCatalog = cache(async (): Promise<Catalog> => {
   const categoryIds = new Set(categoryRows.map((row) => row.id));
   const parts = partRows.map((row) => toPart(row, categoryIds));
 
-  const menuCategories: MenuCategoryRow[] = categoryRows.map((row) => ({
-    id: row.id,
-    name: row.name,
-    parentId: row.parent_id,
-    displayOrder: Number(row.display_order),
-    ready: Boolean(row.ready),
-    icon: row.icon,
-    blurb: row.blurb,
-    kind: row.kind,
-    filterField: row.filter_field,
-    filterValue: row.filter_value,
-    sourceCategory: row.source_category,
-  }));
-
-  const brands: Brand[] = brandRows.map((row) => ({
-    brand: row.brand,
-    homepageUrl: row.homepage_url,
-  }));
-
-  const settings: SiteSettings = {};
-  for (const row of settingRows) {
-    if (row.value != null) settings[row.key] = row.value;
-  }
-
-  const labels: LabelRow[] = labelRows.map((row) => ({
-    field: row.field,
-    value: row.value,
-    label: row.label,
-  }));
+  const menuCategories = toMenuCategories(categoryRows);
+  const brands = toBrands(brandRows);
+  const settings = toSettings(settingRows);
+  const labels = toLabels(labelRows);
 
   if (kits.length === 0 && parts.length === 0) {
     throw new Error(
@@ -339,14 +348,89 @@ export async function getAllKits(): Promise<Kit[]> {
   return (await getCatalog()).kits;
 }
 
-export async function getKitBySlug(slug: string): Promise<Kit | undefined> {
-  return (await getCatalog()).kits.find((kit) => kit.slug === slug);
-}
-
 export async function getAllParts(): Promise<Part[]> {
   return (await getCatalog()).parts;
 }
 
+/** site_settings only — for root layout metadata, no catalog payload. */
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
+  const sql = db();
+  const rows = (await sql`SELECT key, value FROM site_settings`) as SettingRow[];
+  return toSettings(rows);
+});
+
+/**
+ * Lookup tables only (categories/brands/settings/labels), no parts/kits/years.
+ * For part/kit detail pages, which must not embed the full catalog.
+ */
+export const getCatalogMeta = cache(async (): Promise<CatalogMeta> => {
+  const sql = db();
+  const [categoryRows, brandRows, settingRows, labelRows] = (await sql.transaction(
+    [
+      sql`
+        SELECT id, name, parent_id, display_order, ready, icon, blurb, kind,
+               filter_field, filter_value, source_category
+          FROM categories
+         ORDER BY display_order, id`,
+      sql`SELECT brand, homepage_url FROM brands ORDER BY brand`,
+      sql`SELECT key, value FROM site_settings`,
+      sql`SELECT field, value, label FROM labels ORDER BY field, value`,
+    ],
+    { readOnly: true },
+  )) as [CategoryRow[], BrandRow[], SettingRow[], LabelDbRow[]];
+  return {
+    menuCategories: toMenuCategories(categoryRows),
+    brands: toBrands(brandRows),
+    settings: toSettings(settingRows),
+    labels: toLabels(labelRows),
+  };
+});
+
+/** Slugs only — for generateStaticParams and the sitemap. */
+export const getKitSlugs = cache(async (): Promise<string[]> => {
+  const sql = db();
+  const rows = (await sql`SELECT slug FROM kits ORDER BY slug`) as { slug: string }[];
+  return rows.map((row) => row.slug);
+});
+
+export const getPartSlugs = cache(async (): Promise<string[]> => {
+  const sql = db();
+  const rows = (await sql`SELECT slug FROM parts ORDER BY slug`) as { slug: string }[];
+  return rows.map((row) => row.slug);
+});
+
+export async function getKitBySlug(slug: string): Promise<Kit | undefined> {
+  const sql = db();
+  const rows = (await sql`
+    SELECT k.slug, k.category_id, k.brand, k.name, k.tier, k.overview,
+           k.install, k.details, k.price_range, k.tags, k.photo, k.sort,
+           k.source_url, k.verified_at::text AS verified_at,
+           COALESCE(
+             (SELECT array_agg(ky.year ORDER BY ky.year)
+                FROM kit_years ky WHERE ky.kit_slug = k.slug),
+             '{}'
+           ) AS years
+      FROM kits k
+     WHERE k.slug = ${slug}`) as KitRow[];
+  return rows[0] ? toKit(rows[0]) : undefined;
+}
+
 export async function getPartBySlug(slug: string): Promise<Part | undefined> {
-  return (await getCatalog()).parts.find((part) => part.slug === slug);
+  const sql = db();
+  const rows = (await sql`
+    SELECT p.slug, p.category_id, p.brand, p.name, p.pn, p.style, p.sold_as,
+           p.overview, p.install, p.details, p.price_range, p.tags, p.photo, p.sort,
+           p.source_url, p.verified_at::text AS verified_at,
+           COALESCE(
+             (SELECT array_agg(py.year ORDER BY py.year)
+                FROM part_years py WHERE py.part_slug = p.slug),
+             '{}'
+           ) AS years,
+           c.id AS known_category_id
+      FROM parts p
+      LEFT JOIN categories c ON c.id = p.category_id
+     WHERE p.slug = ${slug}`) as (PartRow & { known_category_id: string | null })[];
+  if (!rows[0]) return undefined;
+  const categoryIds = new Set(rows[0].known_category_id ? [rows[0].known_category_id] : []);
+  return toPart(rows[0], categoryIds);
 }
