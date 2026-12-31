@@ -23,7 +23,7 @@ export function CatalogProvider({
 export function useCatalog(): Catalog {
   const catalog = useContext(CatalogContext);
   if (!catalog) {
-    throw new Error("useCatalog() must be used inside <CatalogProvider> (see app/layout.tsx).");
+    throw new Error("useCatalog() must be used inside <CatalogProvider> (see app/page.tsx).");
   }
   return catalog;
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { makerUrl, tierLabel } from "@/lib/catalog";
-import { getAllKits, getCatalog, getKitBySlug, kitPhoto } from "@/lib/data";
+import { getCatalogMeta, getKitBySlug, getKitSlugs, kitPhoto } from "@/lib/data";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -10,12 +10,12 @@ type Props = {
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  return (await getAllKits()).map((kit) => ({ slug: kit.slug }));
+  return (await getKitSlugs()).map((slug) => ({ slug }));
 }
 
 export default async function KitPage({ params }: Props) {
   const { slug } = await params;
-  const [kit, catalog] = await Promise.all([getKitBySlug(slug), getCatalog()]);
+  const [kit, catalog] = await Promise.all([getKitBySlug(slug), getCatalogMeta()]);
   if (!kit) notFound();
   const photo = kitPhoto(kit);
   const maker = makerUrl(catalog, kit);
