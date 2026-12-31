@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useCatalog } from "./CatalogProvider";
 import { setting } from "@/lib/catalog";
-import { menuGroups, menuSubsFor, menuSubReady } from "@/lib/menu";
+import { menuEntriesFor, menuGroupCount, menuSubById, menuGroups } from "@/lib/menu";
+import type { MenuSub } from "@/lib/menu";
 import type { CategoryId, MustangYear, SubcategoryId } from "@/lib/types";
 
 /** Icon text from the categories table; first letters of the label as fallback. */
@@ -28,17 +30,54 @@ export function CategorySidebar({
   open = false,
 }: Props) {
   const catalog = useCatalog();
-  // Groups and sub-items both come from the Neon categories table.
+  // Groups, sections and leaves all come from the Neon categories table.
+  // Leaves with nothing for the selected year are hidden, as are sections
+  // left with no stocked leaves.
   const categories = menuGroups(catalog.menuCategories);
   const tagline = setting(catalog, "tagline");
   const shortName = setting(catalog, "short_name");
-  const soonLabel = setting(catalog, "soon_label", "Soon");
   const brandMark = shortName
     .split(/\s+/)
     .map((word) => word.charAt(0))
     .join("")
     .slice(0, 2)
     .toUpperCase();
+
+  // Sections the user has expanded; the section holding the selected leaf
+  // is always kept expanded so the selection stays visible.
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const selectedSectionId = menuSubById(catalog, subcategory)?.section?.id;
+  useEffect(() => {
+    if (!selectedSectionId) return;
+    setExpanded((prev) =>
+      prev.has(selectedSectionId) ? prev : new Set(prev).add(selectedSectionId),
+    );
+  }, [selectedSectionId]);
+
+  function toggleSection(id: string) {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function leafButton(leaf: MenuSub, nested: boolean) {
+    const active = leaf.id === subcategory;
+    return (
+      <button
+        key={leaf.id}
+        type="button"
+        className={
+          (active ? "tree-kid active" : "tree-kid") + (nested ? " tree-leaf" : "")
+        }
+        onClick={() => onSubcategory(leaf.id)}
+      >
+        <span className="side-label">{leaf.label}</span>
+      </button>
+    );
+  }
 
   return (
     <aside className={open ? "sidebar open" : "sidebar"}>
@@ -53,11 +92,8 @@ export function CategorySidebar({
       <nav className="sidebar-nav">
         {categories.map((cat) => {
           const isOpen = cat.id === category;
-          const kids = menuSubsFor(catalog, cat.id).map((sub) => ({
-            ...sub,
-            ready: menuSubReady(catalog, sub, year),
-          }));
-          const anyReady = kids.some((s) => s.ready);
+          const entries = isOpen ? menuEntriesFor(catalog, cat.id, year) : [];
+          const anyReady = menuGroupCount(catalog, cat.id, year) > 0;
           return (
             <div key={cat.id} className="cat-block">
               <button
@@ -74,20 +110,30 @@ export function CategorySidebar({
               </button>
               {isOpen ? (
                 <div className="tree-kids">
-                  {kids.map((sub) => {
-                    const active = sub.id === subcategory;
-                    return (
-                      <button
-                        key={sub.id}
-                        type="button"
-                        className={active ? "tree-kid active" : "tree-kid"}
-                        onClick={() => onSubcategory(sub.id)}
-                      >
-                        <span className="side-label">{sub.label}</span>
-                        {!sub.ready ? <span className="soon">{soonLabel}</span> : null}
-                      </button>
-                    );
-                  })}
+                  {entries.map((entry) =>
+                    entry.kind === "leaf" ? (
+                      leafButton(entry.leaf, false)
+                    ) : (
+                      <div key={entry.section.id} className="tree-section-block">
+                        <button
+                          type="button"
+                          className="tree-kid tree-section"
+                          aria-expanded={expanded.has(entry.section.id)}
+                          onClick={() => toggleSection(entry.section.id)}
+                        >
+                          <span className="side-label">{entry.section.label}</span>
+                          <span className="caret">
+                            {expanded.has(entry.section.id) ? "\u25be" : "\u25b8"}
+                          </span>
+                        </button>
+                        {expanded.has(entry.section.id) ? (
+                          <div className="tree-leaves">
+                            {entry.section.leaves.map((leaf) => leafButton(leaf, true))}
+                          </div>
+                        ) : null}
+                      </div>
+                    ),
+                  )}
                 </div>
               ) : null}
             </div>

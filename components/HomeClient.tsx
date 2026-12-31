@@ -7,7 +7,7 @@ import { PartsWorkspace } from "./PartsWorkspace";
 import { YearSelector } from "./YearSelector";
 import { useCatalog } from "./CatalogProvider";
 import { findKit, findPart, setting } from "@/lib/catalog";
-import { defaultMenuSub, menuGroups, menuSubsFor } from "@/lib/menu";
+import { defaultMenuSub, menuGroups, menuSubById, menuSubReady } from "@/lib/menu";
 import type { CategoryId, MustangYear, SubcategoryId } from "@/lib/types";
 
 export type Selection =
@@ -24,7 +24,11 @@ export function HomeClient() {
       ? fromSettings
       : (catalog.years[0]?.year ?? fromSettings);
   });
+  // The default leaf may sit under a section; its group wins over
+  // default_category so the opening view always agrees with itself.
+  const defaultLeaf = menuSubById(catalog, setting(catalog, "default_subcategory"));
   const [category, setCategory] = useState<CategoryId>(() => {
+    if (defaultLeaf) return defaultLeaf.category;
     const fromSettings = setting(catalog, "default_category");
     const groups = menuGroups(catalog.menuCategories);
     return groups.some((g) => g.id === fromSettings)
@@ -32,11 +36,8 @@ export function HomeClient() {
       : (groups[0]?.id ?? fromSettings);
   });
   const [subcategory, setSubcategory] = useState<SubcategoryId>(() => {
-    const fromSettings = setting(catalog, "default_subcategory");
-    const subs = menuSubsFor(catalog, category);
-    return subs.some((s) => s.id === fromSettings)
-      ? fromSettings
-      : (defaultMenuSub(catalog, category, year)?.id ?? subs[0]?.id ?? "");
+    if (defaultLeaf && menuSubReady(catalog, defaultLeaf, year)) return defaultLeaf.id;
+    return defaultMenuSub(catalog, category, year)?.id ?? "";
   });
   const [selected, setSelected] = useState<Selection>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -59,9 +60,22 @@ export function HomeClient() {
   }
 
   function pickSub(id: SubcategoryId) {
+    const leaf = menuSubById(catalog, id);
+    if (leaf) setCategory(leaf.category);
     setSubcategory(id);
     setSelected(null);
     setMenuOpen(false);
+  }
+
+  function pickYear(next: MustangYear) {
+    setYear(next);
+    setSelected(null);
+    // Leaves with nothing for the new year are hidden; if the current leaf
+    // is one of them, fall back to the group's first stocked leaf.
+    const leaf = menuSubById(catalog, subcategory);
+    if (!leaf || !menuSubReady(catalog, leaf, next)) {
+      setSubcategory(defaultMenuSub(catalog, category, next)?.id ?? "");
+    }
   }
 
   // On narrow screens the detail pane sits below the list; bring it into view.
@@ -114,7 +128,7 @@ export function HomeClient() {
             </button>
             <p className="mobile-title">{setting(catalog, "short_name")}</p>
           </div>
-          <YearSelector selected={year} onSelect={setYear} />
+          <YearSelector selected={year} onSelect={pickYear} />
         </header>
         <div className="workspace">
           <PartsWorkspace
